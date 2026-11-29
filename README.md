@@ -1,10 +1,24 @@
 # MeowGate 🐾
 
-专为 **GL.iNet GL-MT3000**（OpenWrt 21.02 / `mediatek/mt7981` / `aarch64_cortex-a53` / 512MB RAM 无 Swap）从 0 打造的轻量、高稳定 Xray 透明代理网关。
+轻量、高稳定的 OpenWrt Xray 透明代理网关，面向 **`aarch64` (ARM64) + `iptables/ipset` + Lua LuCI** 路由器打造（已在 GL.iNet GL-MT3000 512MB 无 Swap 环境下深度实测调优）。
+
+## 适用范围与兼容性
+
+本工具不绑定特定路由器硬件，只要满足以下条件即可直接安装使用：
+
+- **支持设备**：
+  - **CPU 架构**：`aarch64`（64 位 ARM），涵盖 GL.iNet ARM64 系列（MT3000 / MT6000 / MT2500 / AX1800 / AXT1800 / X3000 等）以及 MT7981 / MT7986 / R2S / R4S / R5S / N1 等同类 `aarch64` 路由器与软路由；
+  - **系统环境**：OpenWrt 21.02 及同代固件，或已安装 `iptables`、`ipset`、`dnsmasq`、`curl`、`lua` (5.1) 与 Lua LuCI (`luci-compat`) 的 OpenWrt 衍生固件；
+  - **硬件建议**：`/overlay` 剩余闪存 ≥ 40 MB（内嵌完整 Xray 二进制），内存 ≥ 256 MB（512 MB 及以上最佳）。
+- **当前限制**：
+  - 暂未适配 OpenWrt 22.03+ 原生纯 `nftables (fw4)` 无 `iptables`/`ipset` 环境；
+  - 预构建 `.run` 包内嵌 `linux/arm64` 版 Xray；如需用于 `x86_64` 或 `armv7`，仅需替换对应架构的 `assets/xray.bin` 后重新执行打包脚本（全部 Lua/Shell/LuCI 源码本身跨架构通用）。
+
+---
 
 ## 核心特性
 
-- **防 OOM 内存守护**：原生注入 `GOMEMLIMIT=150MiB`（可调档位）与 `GOGC`，常驻仅 ~25–38MB，彻底告别 512MB 路由器频繁 OOM 秒杀。
+- **防 OOM 内存守护**：原生注入 `GOMEMLIMIT=150MiB`（可调档位）与 `GOGC`，常驻仅 ~25–38MB，彻底告别小内存无 Swap 路由器频繁 OOM 秒杀。
 - **OpenWrt 原生 `procd` 托管**：弃用易崩溃的手写监控循环脚本，由 `procd respawn` 秒级自动拉起；内置 **启动 Fail-Safe 回滚** 与 `dnsmasq --test` 预检，绝不因配置异常导致全屋断网。
 - **零 `dns2tcp` 干净 DNS 分流**：直接使用 Xray 内置 DNS 模块（`127.0.0.1:5335` 经代理 TCP 查询 + 原生 `UseIPv4` 过滤 AAAA），搭配国内直连域名表与可选 `dnsmasq-china-list`（约 5–10 万条国内域名）及 Apple CDN 加速。
 - **单核支持 5 大主流协议**（基于 Xray 26.x 原生能力，无需额外多内核二进制）：
@@ -23,7 +37,7 @@
 
 ## 快速安装（纯离线 `.run` 单文件包）
 
-将构建好的 `MeowGate_1.1.0_mt3000_aarch64.run` 上传到路由器 `/tmp/` 后执行：
+从 [GitHub Releases](https://github.com/2659848223/MeowGate/releases) 下载最新 `.run` 安装包，上传到路由器 `/tmp/` 后执行：
 
 ```sh
 # 校验安装包完整性
@@ -63,15 +77,15 @@ meowgate doctor                 # 一键深度体检（内存/procd/防火墙/DN
 
 ## 从源码构建离线 `.run` 安装包
 
-本仓库出于体积考量不包含 `xray.bin` 二进制文件。自行构建步骤：
+仓库本身不包含 `xray.bin` 二进制文件。除了在 GitHub Actions 中点击 **Run workflow** 自动打包外，也可在本地自行构建：
 
-1. 从 [Xray-core Releases](https://github.com/XTLS/Xray-core/releases) 下载 `Xray-linux-arm64-v8a.zip`（推荐 `26.x` 及以上以获得原生 Hysteria2 支持）；
+1. 从 [Xray-core Releases](https://github.com/XTLS/Xray-core/releases) 下载对应目标架构的压缩包（`aarch64` 选 `Xray-linux-arm64-v8a.zip`，推荐 `26.x` 及以上以获得原生 Hysteria2 支持）；
 2. 解压其中的 `xray` 二进制，重命名为 `xray.bin` 放入 `assets/xray.bin`；
 3. 运行打包脚本（Windows / Linux / macOS 通用，仅需 Python 3）：
    ```bash
    python build/build_run.py
    ```
-4. 当前目录将生成带 SHA256 自校验的离线单文件安装包 `MeowGate_1.1.0_mt3000_aarch64.run`。
+4. 当前目录将生成带 SHA256 自校验的离线单文件安装包（可通过环境变量 `MEOWGATE_VERSION` 指定版本号）。
 
 ---
 
@@ -79,6 +93,7 @@ meowgate doctor                 # 一键深度体检（内存/procd/防火墙/DN
 
 ```text
 meowgate/
+├── .github/workflows/               # CI 语法质检 & 自动拉取最新 Xray 打包发布 Release
 ├── build/build_run.py               # 纯 Python 自解压 .run 打包器 (统一 LF + POSIX 权限 + SHA256)
 ├── scripts/install.sh               # 离线安装器 (含升级保留配置与 GL.iNet 80 端口 /ubus 修复)
 ├── tests/test_meowgate.lua          # Lua 5.1 协议解析与 Xray 配置生成单测

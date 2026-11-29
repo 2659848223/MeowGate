@@ -1,0 +1,8 @@
+# 体积较大的二进制与打包产物（建议通过 GitHub Release 分发 .run 包）
+assets/xray.bin
+*.run
+*.tar.gz
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

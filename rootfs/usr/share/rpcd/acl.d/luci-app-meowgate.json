@@ -1,0 +1,17 @@
+{
+	"luci-app-meowgate": {
+		"description": "Grant UCI access for MeowGate",
+		"read": {
+			"file": {
+				"/etc/meowgate/*": [ "read" ]
+			},
+			"uci": [ "meowgate" ]
+		},
+		"write": {
+			"file": {
+				"/etc/meowgate/*": [ "write" ]
+			},
+			"uci": [ "meowgate" ]
+		}
+	}
+}

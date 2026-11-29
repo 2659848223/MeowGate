@@ -1,0 +1,99 @@
+# MeowGate 🐾
+
+专为 **GL.iNet GL-MT3000**（OpenWrt 21.02 / `mediatek/mt7981` / `aarch64_cortex-a53` / 512MB RAM 无 Swap）从 0 打造的轻量、高稳定 Xray 透明代理网关。
+
+## 核心特性
+
+- **防 OOM 内存守护**：原生注入 `GOMEMLIMIT=150MiB`（可调档位）与 `GOGC`，常驻仅 ~25–38MB，彻底告别 512MB 路由器频繁 OOM 秒杀。
+- **OpenWrt 原生 `procd` 托管**：弃用易崩溃的手写监控循环脚本，由 `procd respawn` 秒级自动拉起；内置 **启动 Fail-Safe 回滚** 与 `dnsmasq --test` 预检，绝不因配置异常导致全屋断网。
+- **零 `dns2tcp` 干净 DNS 分流**：直接使用 Xray 内置 DNS 模块（`127.0.0.1:5335` 经代理 TCP 查询 + 原生 `UseIPv4` 过滤 AAAA），搭配国内直连域名表与可选 `dnsmasq-china-list`（约 5–10 万条国内域名）及 Apple CDN 加速。
+- **单核支持 5 大主流协议**（基于 Xray 26.x 原生能力，无需额外多内核二进制）：
+  - `VLESS`（`XTLS-Vision` / `REALITY` / `XHTTP` / `WS` / `gRPC` / `HTTPUpgrade` / `RAW`）
+  - `Hysteria2`（`hysteria2://` & `hy2://`，支持 `Salamander` 混淆、端口跳跃 `udpHop`、`pinSHA256`）
+  - `VMess` / `Trojan` / `Shadowsocks`（含 SS-2022）
+- **现代单页 LuCI 控制台（零外部 CDN 依赖）**：
+  - 亮/暗色双主题切换、3 大主 Tab + 清爽二级子 Tab；
+  - 节点按「手动自建 / 订阅分组」自动归类，支持列表/卡片双视图与延迟排序；
+  - 完整 **局域网访问控制**（IP / CIDR / MAC 白名单与黑名单、实时扫描在线设备一键添加、网桥接口过滤如隔离访客 Wi-Fi `br-guest`、目标端口过滤、WAN 强制代理/直连/屏蔽域名，保存后热刷新不中断核心）；
+  - 可选 **节点假死自动故障转移 (Failover)**；
+  - 高亮着色日志终端 + 一键深度体检（`meowgate doctor`）。
+- **安全加固**：全链路 LuCI CSRF Token 校验、后端严格白名单正则输入校验、敏感配置 `chmod 600`、混合代理默认仅绑定本机回环与 `br-lan`、订阅列表 Token 自动打码。
+
+---
+
+## 快速安装（纯离线 `.run` 单文件包）
+
+将构建好的 `MeowGate_1.1.0_mt3000_aarch64.run` 上传到路由器 `/tmp/` 后执行：
+
+```sh
+# 校验安装包完整性
+sh /tmp/MeowGate_1.1.0_mt3000_aarch64.run --check
+
+# 一键安装或无痛升级（保留现有节点与配置）
+sh /tmp/MeowGate_1.1.0_mt3000_aarch64.run
+
+# 彻底卸载并还原防火墙与 DNS
+meowgate uninstall
+# 如需连同配置文件一并清除：
+sh /tmp/MeowGate_1.1.0_mt3000_aarch64.run --purge
+```
+
+安装完成后：
+- **LuCI 网页入口**：`服务 (Services) → MeowGate`
+- **命令行工具**：`meowgate --help`
+
+---
+
+## 常用命令行 (CLI)
+
+```sh
+meowgate status                 # 查看运行状态、内存占用、当前节点与外网 204 连通性
+meowgate add '<分享链接>'       # 导入单条 vless/vmess/trojan/ss/hy2 链接
+meowgate list                   # 列出所有节点与延迟
+meowgate use <ID或关键词>       # 切换主节点
+meowgate test                   # 批量 TCPing 测速
+meowgate sub add <别名> <URL>   # 添加订阅
+meowgate sub update             # 更新全部启用订阅
+meowgate update-chnroute        # 在线更新大陆 IP 白名单
+meowgate update-china-domains   # 在线更新完整国内直连域名表
+meowgate doctor                 # 一键深度体检（内存/procd/防火墙/DNS/conntrack/OOM）
+```
+
+---
+
+## 从源码构建离线 `.run` 安装包
+
+本仓库出于体积考量不包含 `xray.bin` 二进制文件。自行构建步骤：
+
+1. 从 [Xray-core Releases](https://github.com/XTLS/Xray-core/releases) 下载 `Xray-linux-arm64-v8a.zip`（推荐 `26.x` 及以上以获得原生 Hysteria2 支持）；
+2. 解压其中的 `xray` 二进制，重命名为 `xray.bin` 放入 `assets/xray.bin`；
+3. 运行打包脚本（Windows / Linux / macOS 通用，仅需 Python 3）：
+   ```bash
+   python build/build_run.py
+   ```
+4. 当前目录将生成带 SHA256 自校验的离线单文件安装包 `MeowGate_1.1.0_mt3000_aarch64.run`。
+
+---
+
+## 架构概览
+
+```text
+meowgate/
+├── build/build_run.py               # 纯 Python 自解压 .run 打包器 (统一 LF + POSIX 权限 + SHA256)
+├── scripts/install.sh               # 离线安装器 (含升级保留配置与 GL.iNet 80 端口 /ubus 修复)
+├── tests/test_meowgate.lua          # Lua 5.1 协议解析与 Xray 配置生成单测
+└── rootfs/
+    ├── etc/config/meowgate          # UCI 默认配置
+    ├── etc/init.d/meowgate          # OpenWrt procd 守护服务 (含 Fail-Safe 回滚)
+    ├── etc/hotplug.d/iface/         # WAN 重拨自动重解析节点 IP 并刷新规则
+    ├── etc/meowgate/                # 内置 chnroute.txt / direct_domains.txt / apple_domains.txt
+    └── usr/
+        ├── bin/meowgate             # 统一 CLI 工具
+        ├── lib/meowgate/            # common / uri_parser / gen_xray / tester / rules / dns / watchdog / uninstall
+        ├── lib/lua/luci/            # LuCI Controller + 单页现代控制面板 (dashboard.htm)
+        └── share/rpcd/acl.d/        # rpcd 标准权限声明
+```
+
+## License
+
+[MIT](./LICENSE)

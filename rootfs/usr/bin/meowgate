@@ -1,0 +1,362 @@
+#!/bin/sh
+# MeowGate 统一命令行管理工具
+
+set -e
+
+LUA_PREFIX='package.path = "/usr/lib/?.lua;" .. package.path'
+XRAY_BIN="/usr/bin/meowgate-xray"
+XRAY_CONF="/var/etc/meowgate/xray.json"
+LOG_FILE="/var/log/meowgate.log"
+
+show_help() {
+	cat <<'EOF'
+MeowGate - MT3000 轻量透明代理工具
+
+用法: meowgate <命令> [参数]
+
+基础控制:
+  status                    查看运行状态、内存占用、当前节点与外网连通性
+  start | stop | restart    启动 / 停止 / 重启服务
+  enable | disable          启用并启动 / 禁用并停止服务
+  switch-from-ssrp          安全停用 SSR Plus+ 并启用 MeowGate
+
+节点管理:
+  list                      列出所有已保存节点及缓存延迟
+  add <分享链接>            导入单条链接 (vless/vmess/trojan/ss)
+  use <节点ID或关键词>      切换主节点并重启服务
+  del <节点ID>              删除指定节点
+  test                      对所有节点执行 TCPing 测速
+
+订阅与规则:
+  sub list                  列出已配置的订阅链接
+  sub add <别名> <URL>      添加一条订阅链接
+  sub update                拉取并更新全部启用订阅
+  update-chnroute           在线更新大陆白名单 IP 段
+  update-china-domains      在线更新完整国内直连域名表 (dnsmasq-china-list)
+
+诊断与维护:
+  doctor                    一键系统体检（procd/配置/iptables/dns/内存/连通性）
+  logs [行数]               查看运行日志（默认 40 行）
+  uninstall                 彻底卸载 MeowGate 并还原防火墙与 DNS
+EOF
+}
+
+cmd_status() {
+	local enabled pid rss mem_limit active alias_name proto server port run_mode udp_en
+	enabled="$(uci -q get meowgate.main.enabled 2>/dev/null || echo 0)"
+	mem_limit="$(uci -q get meowgate.main.mem_limit 2>/dev/null || echo 150MiB)"
+	run_mode="$(uci -q get meowgate.main.run_mode 2>/dev/null || echo chnroute)"
+	udp_en="$(uci -q get meowgate.main.udp_enable 2>/dev/null || echo 0)"
+	active="$(uci -q get meowgate.main.active_node 2>/dev/null || true)"
+	pid="$(pidof meowgate-xray 2>/dev/null | awk '{print $1}' || true)"
+
+	echo "=== MeowGate 状态 ==="
+	if [ -n "$pid" ]; then
+		rss="$(awk '/VmRSS/{print $2}' "/proc/${pid}/status" 2>/dev/null || echo 0)"
+		echo "运行状态 : 运行中 (PID=${pid}, procd 守护)"
+		echo "内存占用 : $((rss / 1024)) MB / 上限 ${mem_limit}"
+	else
+		echo "运行状态 : 未运行 (enabled=${enabled})"
+	fi
+
+	if [ -n "$active" ]; then
+		alias_name="$(uci -q get "meowgate.${active}.alias" 2>/dev/null || echo "$active")"
+		proto="$(uci -q get "meowgate.${active}.protocol" 2>/dev/null || echo "-")"
+		server="$(uci -q get "meowgate.${active}.server" 2>/dev/null || echo "-")"
+		port="$(uci -q get "meowgate.${active}.port" 2>/dev/null || echo "-")"
+		echo "当前节点 : ${alias_name} [${proto}] (${server}:${port})"
+	else
+		echo "当前节点 : 未选择"
+	fi
+	echo "分流模式 : ${run_mode} | UDP TPROXY: ${udp_en}"
+
+	if [ -n "$pid" ]; then
+		local url socks_port code
+		url="$(uci -q get meowgate.main.url_test_url 2>/dev/null || echo https://www.google.com/generate_204)"
+		socks_port="$(uci -q get meowgate.main.socks_port 2>/dev/null || echo 1080)"
+		code="$(curl -s -o /dev/null -x "socks5h://127.0.0.1:${socks_port}" --connect-timeout 5 --max-time 8 -w '%{http_code} (%{time_total}s)' "$url" 2>/dev/null || echo 'FAILED')"
+		echo "代理连通 : ${code}"
+	fi
+}
+
+cmd_list() {
+	lua -e "$LUA_PREFIX
+		local common = require('meowgate.common')
+		local tester = require('meowgate.tester')
+		local g = common.get_global()
+		local nodes = common.get_nodes()
+		local lat = tester.load_cached_latency()
+		if #nodes == 0 then
+			print('(暂无节点，使用 meowgate add <链接> 导入)')
+			return
+		end
+		print(string.format('%-2s %-20s %-11s %-26s %-8s %s', ' ', 'ID', '协议', '服务器', '延迟', '名称'))
+		for _, n in ipairs(nodes) do
+			local mark = (n['.name'] == g.active_node) and '*' or ' '
+			local ms = lat[n['.name']]
+			local ms_str = ms and (ms > 0 and (ms .. 'ms') or '超时') or '-'
+			print(string.format('%-2s %-20s %-11s %-26s %-8s %s',
+				mark, n['.name'], n.protocol or '-', (n.server or '') .. ':' .. (n.port or ''), ms_str, n.alias or ''))
+		end
+	"
+}
+
+cmd_add() {
+	local uri="$1"
+	if [ -z "$uri" ]; then
+		echo "用法: meowgate add '<vless/vmess/trojan/ss 链接>'" >&2
+		exit 1
+	fi
+	MEOWGATE_URI="$uri" lua -e "$LUA_PREFIX
+		local parser = require('meowgate.uri_parser')
+		local raw = os.getenv('MEOWGATE_URI') or ''
+		local nodes, stats = parser.parse_text(raw, '')
+		if #nodes == 0 then
+			io.stderr:write('解析失败：请检查分享链接格式\n')
+			os.exit(1)
+		end
+		local added, first_id = parser.save_nodes_to_uci(nodes, { auto_select = true })
+		print(string.format('成功导入 %d 个节点 (首个ID: %s)', added, tostring(first_id)))
+	"
+}
+
+cmd_use() {
+	local target="$1"
+	if [ -z "$target" ]; then
+		echo "用法: meowgate use <节点ID或名称关键词>" >&2
+		exit 1
+	fi
+	MEOWGATE_TARGET="$target" lua -e "$LUA_PREFIX
+		local common = require('meowgate.common')
+		local c = common.uci_cursor()
+		local target = os.getenv('MEOWGATE_TARGET') or ''
+		local chosen = nil
+		c:foreach(common.CFG_NAME, 'node', function(s)
+			if s['.name'] == target then
+				chosen = s
+			elseif not chosen and s.alias and s.alias:find(target, 1, true) then
+				chosen = s
+			end
+		end)
+		if not chosen then
+			io.stderr:write('未找到匹配节点: ' .. target .. '\n')
+			os.exit(1)
+		end
+		c:set(common.CFG_NAME, 'main', 'active_node', chosen['.name'])
+		c:commit(common.CFG_NAME)
+		print('已切换主节点为: ' .. (chosen.alias or chosen['.name']) .. ' (' .. chosen['.name'] .. ')')
+	"
+	if [ "$(uci -q get meowgate.main.enabled 2>/dev/null)" = "1" ]; then
+		/etc/init.d/meowgate restart
+	fi
+}
+
+cmd_del() {
+	local id="$1"
+	if [ -z "$id" ]; then
+		echo "用法: meowgate del <节点ID>" >&2
+		exit 1
+	fi
+	if ! uci -q get "meowgate.${id}" >/dev/null 2>&1; then
+		echo "节点不存在: $id" >&2
+		exit 1
+	fi
+	uci delete "meowgate.${id}"
+	if [ "$(uci -q get meowgate.main.active_node 2>/dev/null)" = "$id" ]; then
+		uci set meowgate.main.active_node=''
+	fi
+	uci commit meowgate
+	echo "已删除节点: $id"
+}
+
+cmd_sub() {
+	local subcmd="$1"
+	shift || true
+	case "$subcmd" in
+		list)
+			lua -e "$LUA_PREFIX
+				local common = require('meowgate.common')
+				local c = common.uci_cursor()
+				local count = 0
+				c:foreach(common.CFG_NAME, 'sub_item', function(s)
+					count = count + 1
+					print(string.format('%s  [%s]  %s  %s', s['.name'], s.enabled == '0' and '禁用' or '启用', s.alias or '-', s.url or ''))
+				end)
+				if count == 0 then print('(暂无订阅，使用 meowgate sub add <别名> <URL> 添加)') end
+			"
+			;;
+		add)
+			local alias="$1" url="$2"
+			if [ -z "$alias" ] || [ -z "$url" ]; then
+				echo "用法: meowgate sub add <别名> <URL>" >&2
+				exit 1
+			fi
+			local sid
+			sid="$(uci add meowgate sub_item)"
+			uci set "meowgate.${sid}.enabled=1"
+			uci set "meowgate.${sid}.alias=${alias}"
+			uci set "meowgate.${sid}.url=${url}"
+			uci commit meowgate
+			echo "已添加订阅: ${alias} (${sid})"
+			;;
+		update)
+			lua -e "$LUA_PREFIX
+				local parser = require('meowgate.uri_parser')
+				local ok, msg = parser.update_subscriptions()
+				print(msg)
+				if not ok then os.exit(1) end
+			"
+			;;
+		*)
+			echo "用法: meowgate sub {list|add <别名> <URL>|update}" >&2
+			exit 1
+			;;
+	esac
+}
+
+cmd_test() {
+	echo "正在批量测速所有节点..."
+	lua -e "$LUA_PREFIX
+		local tester = require('meowgate.tester')
+		tester.test_all_nodes(1500)
+	"
+	cmd_list
+}
+
+cmd_update_chnroute() {
+	local url tmp
+	url="$(uci -q get meowgate.main.chnroute_url 2>/dev/null || echo 'https://ispip.clang.cn/all_cn.txt')"
+	tmp="/tmp/meowgate_chnroute.tmp"
+	echo "正在从 ${url} 下载大陆 IP 段..."
+	curl -fsSL --connect-timeout 10 --max-time 30 "$url" -o "$tmp"
+	local lines
+	lines="$(grep -cE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+(/[0-9]+)?$' "$tmp" || true)"
+	if [ "${lines:-0}" -lt 1000 ]; then
+		rm -f "$tmp"
+		echo "下载的 chnroute 行数异常 (${lines})，已中止替换" >&2
+		exit 1
+	fi
+	mv "$tmp" /etc/meowgate/chnroute.txt
+	echo "chnroute 更新成功，共 ${lines} 条网段"
+	if [ "$(uci -q get meowgate.main.enabled 2>/dev/null)" = "1" ]; then
+		/usr/lib/meowgate/rules.sh apply
+		echo "已热重载 ipset 规则"
+	fi
+}
+
+cmd_update_china_domains() {
+	local url tmp out lines
+	url="$(uci -q get meowgate.main.china_domains_url 2>/dev/null || echo 'https://fastly.jsdelivr.net/gh/felixonmars/dnsmasq-china-list/accelerated-domains.china.conf')"
+	tmp="/tmp/meowgate_china_dom.raw"
+	out="/tmp/meowgate_china_dom.txt"
+	echo "正在从 ${url} 下载完整国内直连域名表..."
+	curl -fsSL --connect-timeout 10 --max-time 45 "$url" -o "$tmp"
+	# 支持 dnsmasq server=/domain/ip 格式与纯域名列表格式
+	awk -F'/' '
+		/^server=\// && $2 ~ /^[A-Za-z0-9._-]+$/ { print $2; next }
+		/^[A-Za-z0-9._-]+$/ { print $1 }
+	' "$tmp" | sort -u > "$out"
+	rm -f "$tmp"
+	lines="$(wc -l < "$out" || echo 0)"
+	if [ "${lines:-0}" -lt 5000 ]; then
+		rm -f "$out"
+		echo "下载的国内域名表行数异常 (${lines})，已中止替换" >&2
+		exit 1
+	fi
+	mv "$out" /etc/meowgate/china_domains.txt
+	echo "国内直连域名表更新成功，共 ${lines} 条域名"
+	if [ "$(uci -q get meowgate.main.enabled 2>/dev/null)" = "1" ] && [ "$(uci -q get meowgate.main.china_domains_enable 2>/dev/null)" = "1" ]; then
+		/usr/lib/meowgate/dns.sh apply
+		echo "已热重载 dnsmasq 分流配置"
+	fi
+}
+
+cmd_doctor() {
+	echo "=== MeowGate v1.1.0 一键深度体检 ==="
+	echo "1. 核心版本: $("$XRAY_BIN" version 2>/dev/null | head -n 1 || echo '缺失')"
+	echo "2. 系统内存:"
+	free -m | sed 's/^/   /'
+	echo "3. 进程与 procd 守护:"
+	ps w | grep -E 'meowgate-xray|meowgate/watchdog|dnsmasq' | grep -v grep | sed 's/^/   /'
+	local pid
+	pid="$(pidof meowgate-xray 2>/dev/null | awk '{print $1}' || true)"
+	if [ -n "$pid" ]; then
+		echo "4. Xray 环境变量 (GOMEMLIMIT):"
+		tr '\0' '\n' < "/proc/${pid}/environ" | grep -E '^(GOMEMLIMIT|GOGC|GODEBUG)=' | sed 's/^/   /'
+	fi
+	echo "5. 配置校验与敏感权限:"
+	if [ -f "$XRAY_CONF" ]; then
+		"$XRAY_BIN" run -test -c "$XRAY_CONF" 2>&1 | sed 's/^/   /'
+		ls -la /etc/config/meowgate "$XRAY_CONF" 2>/dev/null | sed 's/^/   /'
+	else
+		echo "   未生成运行配置 (${XRAY_CONF})"
+	fi
+	echo "6. 防火墙链与 ipset:"
+	iptables -t nat -S MEOWGATE_LAN 2>/dev/null | sed 's/^/   /' || echo "   (MEOWGATE_LAN 链未激活)"
+	iptables -t nat -S MEOWGATE_CORE 2>/dev/null | sed 's/^/   /' || true
+	ipset list -n 2>/dev/null | grep '^meowgate_' | sed 's/^/   ipset: /' || true
+	echo "7. dnsmasq 分流与语法校验:"
+	[ -f /tmp/dnsmasq.d/meowgate.conf ] && echo "   已加载 ($(wc -l < /tmp/dnsmasq.d/meowgate.conf) 行)" || echo "   未激活"
+	local mconf
+	mconf="$(ls /var/etc/dnsmasq.conf.* 2>/dev/null | head -n 1 || true)"
+	[ -n "$mconf" ] && dnsmasq --test -C "$mconf" 2>&1 | sed 's/^/   /'
+	echo "8. 连接追踪水位 & 硬件加速检测:"
+	local ct_cur ct_max
+	ct_cur="$(cat /proc/sys/net/netfilter/nf_conntrack_count 2>/dev/null || echo '-')"
+	ct_max="$(cat /proc/sys/net/netfilter/nf_conntrack_max 2>/dev/null || echo '-')"
+	echo "   nf_conntrack: ${ct_cur} / ${ct_max}"
+	if lsmod 2>/dev/null | grep -q '^mtkhnat'; then
+		echo "   mtkhnat: 已加载（若偶发测速/透明代理异常，可在 GL.iNet 后台关闭硬件加速测试）"
+	else
+		echo "   mtkhnat: 未加载"
+	fi
+	echo "9. 内核近期 OOM 巡检 (dmesg):"
+	local oom_cnt
+	oom_cnt="$(dmesg 2>/dev/null | grep -ci 'Killed process.*meowgate-xray' || true)"
+	echo "   meowgate-xray 历史 OOM 次数: ${oom_cnt:-0}"
+}
+
+cmd_switch_from_ssrp() {
+	if [ -x /etc/init.d/shadowsocksr ]; then
+		echo "正在停止并禁用 ShadowSocksR Plus+..."
+		/etc/init.d/shadowsocksr stop >/dev/null 2>&1 || true
+		/etc/init.d/shadowsocksr disable >/dev/null 2>&1 || true
+	fi
+	uci set meowgate.main.enabled='1'
+	uci commit meowgate
+	/etc/init.d/meowgate enable
+	/etc/init.d/meowgate restart
+	cmd_status
+}
+
+case "$1" in
+	status) cmd_status ;;
+	start)  /etc/init.d/meowgate start ;;
+	stop)   /etc/init.d/meowgate stop ;;
+	restart) /etc/init.d/meowgate restart ;;
+	enable)
+		uci set meowgate.main.enabled='1'
+		uci commit meowgate
+		/etc/init.d/meowgate enable
+		/etc/init.d/meowgate restart
+		;;
+	disable)
+		uci set meowgate.main.enabled='0'
+		uci commit meowgate
+		/etc/init.d/meowgate stop
+		/etc/init.d/meowgate disable
+		;;
+	switch-from-ssrp) cmd_switch_from_ssrp ;;
+	list) cmd_list ;;
+	add) shift; cmd_add "$1" ;;
+	use) shift; cmd_use "$1" ;;
+	del) shift; cmd_del "$1" ;;
+	sub) shift; cmd_sub "$@" ;;
+	test) cmd_test ;;
+	update-chnroute) cmd_update_chnroute ;;
+	update-china-domains) cmd_update_china_domains ;;
+	doctor) cmd_doctor ;;
+	logs) tail -n "${2:-40}" "$LOG_FILE" 2>/dev/null || echo "(暂无日志)" ;;
+	uninstall) /usr/lib/meowgate/uninstall.sh ;;
+	*) show_help ;;
+esac

@@ -1,0 +1,1460 @@
+<%+header%>
+<style>
+/* ===== MeowGate Modern UI (Scoped & Self-Contained, Zero External CDN) ===== */
+#meowgate-app {
+	--bg: #f4f6fb;
+	--surface: #ffffff;
+	--surface-2: #f8fafc;
+	--border: rgba(15, 23, 42, 0.09);
+	--border-strong: rgba(15, 23, 42, 0.16);
+	--text: #0f172a;
+	--text-muted: #64748b;
+	--accent: #6366f1;
+	--accent-2: #8b5cf6;
+	--accent-soft: rgba(99, 102, 241, 0.11);
+	--ok: #10b981;
+	--ok-soft: rgba(16, 185, 129, 0.13);
+	--warn: #f59e0b;
+	--warn-soft: rgba(245, 158, 11, 0.14);
+	--danger: #ef4444;
+	--danger-soft: rgba(239, 68, 68, 0.13);
+	--shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+	--shadow-hover: 0 10px 26px rgba(99, 102, 241, 0.14);
+	--radius: 14px;
+	--radius-sm: 9px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+	color: var(--text);
+	background: var(--bg);
+	border-radius: 16px;
+	padding: 20px;
+	margin: 4px 0 24px;
+	box-sizing: border-box;
+	line-height: 1.5;
+	transition: background 0.25s ease, color 0.25s ease;
+}
+#meowgate-app[data-theme="dark"] {
+	--bg: #0b1120;
+	--surface: #111827;
+	--surface-2: #172033;
+	--border: rgba(148, 163, 184, 0.14);
+	--border-strong: rgba(148, 163, 184, 0.26);
+	--text: #f1f5f9;
+	--text-muted: #94a3b8;
+	--accent: #818cf8;
+	--accent-2: #a78bfa;
+	--accent-soft: rgba(129, 140, 248, 0.16);
+	--shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+	--shadow-hover: 0 10px 28px rgba(99, 102, 241, 0.25);
+}
+#meowgate-app *, #meowgate-app *::before, #meowgate-app *::after { box-sizing: border-box; }
+
+/* Header / Hero */
+.cp-hero {
+	display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+	background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+	padding: 16px 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.cp-brand { display: flex; align-items: center; gap: 12px; }
+.cp-logo {
+	width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+	background: linear-gradient(135deg, var(--accent), var(--accent-2));
+	display: flex; align-items: center; justify-content: center;
+	box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+}
+.cp-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cp-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; margin: 0; color: var(--text); }
+.cp-ver { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.cp-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.cp-pill {
+	display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+	border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+.cp-pill.running { background: var(--ok-soft); color: var(--ok); }
+.cp-pill.stopped { background: rgba(100,116,139,0.16); color: var(--text-muted); }
+.cp-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.cp-pill.running .cp-dot { animation: cpPulse 1.8s infinite; }
+@keyframes cpPulse {
+	0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+	70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+	100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.cp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cp-btn {
+	appearance: none; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+	padding: 8px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+	cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+	transition: all 0.18s ease; line-height: 1.2; text-decoration: none;
+}
+.cp-btn:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent); }
+.cp-btn:active { transform: translateY(0); }
+.cp-btn.primary {
+	background: linear-gradient(135deg, var(--accent), var(--accent-2));
+	border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+.cp-btn.primary:hover { color: #fff; filter: brightness(1.06); }
+.cp-btn.danger { background: var(--danger-soft); border-color: rgba(239,68,68,0.3); color: var(--danger); }
+.cp-btn.danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+.cp-btn.ok { background: var(--ok-soft); border-color: rgba(16,185,129,0.3); color: var(--ok); }
+.cp-btn.ok:hover { background: var(--ok); color: #fff; border-color: var(--ok); }
+.cp-btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+.cp-btn.icon { padding: 8px 10px; }
+
+/* Coexist banner */
+.cp-banner {
+	display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+	padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 16px;
+	background: var(--warn-soft); border: 1px solid rgba(245, 158, 11, 0.38); font-size: 13px;
+}
+
+/* Metric Cards */
+.cp-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 960px) { .cp-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .cp-grid-4 { grid-template-columns: 1fr; } }
+.cp-stat {
+	background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+	padding: 15px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
+}
+.cp-stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.cp-stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.cp-stat-val { font-size: 20px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-progress { width: 100%; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 8px; }
+.cp-progress-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ok), #34d399); transition: width 0.35s ease; }
+.cp-progress-bar.warn { background: linear-gradient(90deg, var(--warn), #fbbf24); }
+.cp-progress-bar.danger { background: linear-gradient(90deg, var(--danger), #f87171); }
+
+/* Tabs */
+.cp-tabs {
+	display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border);
+	border-radius: 12px; padding: 5px; margin-bottom: 16px; overflow-x: auto; box-shadow: var(--shadow);
+}
+.cp-tab {
+	border: none; background: transparent; color: var(--text-muted); padding: 9px 16px;
+	border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+	display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.18s ease;
+}
+.cp-tab:hover { color: var(--text); background: var(--surface-2); }
+.cp-tab.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 3px 10px rgba(99, 102, 241, 0.28); }
+.cp-panel { display: none; }
+.cp-panel.active { display: block; animation: cpFade 0.2s ease; }
+
+/* Sub-Tabs (Level 2) */
+.cp-subtabs {
+	display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+	padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.cp-subtab {
+	border: 1px solid transparent; background: transparent; color: var(--text-muted);
+	padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+	cursor: pointer; transition: all 0.15s ease;
+}
+.cp-subtab:hover { color: var(--text); background: var(--surface-2); }
+.cp-subtab.active {
+	color: var(--accent); background: var(--accent-soft);
+	border-color: rgba(99, 102, 241, 0.32);
+}
+.cp-subpanel { display: none; }
+.cp-subpanel.active { display: block; animation: cpFade 0.18s ease; }
+@keyframes cpFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Card Container */
+.cp-card {
+	background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+	padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+}
+.cp-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cp-card-title { font-size: 15px; font-weight: 800; margin: 0; color: var(--text); }
+.cp-card-desc { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+
+/* Toolbar & Filter Pills */
+.cp-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cp-search {
+	background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
+	padding: 8px 12px; border-radius: var(--radius-sm); font-size: 13px; min-width: 210px; outline: none;
+}
+.cp-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cp-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-chip {
+	border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-muted);
+	padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.cp-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Node Groups, Compact Table & Clean Cards */
+.cp-group { margin-bottom: 16px; }
+.cp-group:last-child { margin-bottom: 0; }
+.cp-group-head {
+	display: flex; justify-content: space-between; align-items: center;
+	font-size: 12px; font-weight: 700; color: var(--text-muted);
+	padding: 0 2px 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--border-strong);
+}
+.cp-group-count {
+	font-size: 11px; padding: 1px 8px; border-radius: 999px;
+	background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted);
+}
+
+/* Compact List View */
+.cp-node-list {
+	border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface);
+}
+.cp-node-row {
+	display: grid; grid-template-columns: 18px minmax(140px, 1.4fr) minmax(130px, 1fr) minmax(150px, 1.2fr) 74px 76px;
+	align-items: center; gap: 10px; padding: 9px 14px;
+	border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.14s ease;
+	font-size: 13px;
+}
+.cp-node-row:last-child { border-bottom: none; }
+.cp-node-row:hover { background: var(--surface-2); }
+.cp-node-row.active { background: var(--accent-soft); }
+.cp-row-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); display: inline-block; }
+.cp-node-row.active .cp-row-dot { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.cp-row-name { font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-row-addr { font-size: 12px; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-row-ops { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.cp-icon-del {
+	border: none; background: transparent; color: var(--text-muted); width: 26px; height: 26px;
+	border-radius: 6px; cursor: pointer; font-size: 14px; line-height: 1;
+	display: inline-flex; align-items: center; justify-content: center; opacity: 0.55; transition: all 0.15s;
+}
+.cp-icon-del:hover { opacity: 1; background: var(--danger-soft); color: var(--danger); }
+@media (max-width: 780px) {
+	.cp-node-row { grid-template-columns: 16px 1fr auto auto; }
+	.cp-row-addr, .cp-row-tags-col { display: none; }
+}
+
+/* Clean Minimal Card View */
+.cp-node-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 10px; }
+.cp-node {
+	position: relative; background: var(--surface-2); border: 1.5px solid var(--border);
+	border-radius: 11px; padding: 12px 14px; cursor: pointer; transition: all 0.16s ease;
+	display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.cp-node:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: var(--shadow-hover); }
+.cp-node.active {
+	border-color: var(--accent); background: var(--accent-soft);
+	box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.14);
+}
+.cp-node-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.cp-node-name { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-node-addr { font-size: 11.5px; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-node-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.cp-tag {
+	font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; text-transform: uppercase;
+	background: var(--border); color: var(--text-muted);
+}
+.cp-tag.vless { background: rgba(139,92,246,0.16); color: #7c3aed; }
+.cp-tag.reality { background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(236,72,153,0.22)); color: #db2777; }
+.cp-tag.vmess { background: rgba(14,165,233,0.16); color: #0284c7; }
+.cp-tag.trojan { background: rgba(245,158,11,0.16); color: #d97706; }
+.cp-tag.shadowsocks { background: rgba(16,185,129,0.16); color: #059669; }
+.cp-tag.hysteria2 { background: rgba(244,63,94,0.16); color: #e11d48; }
+.cp-node-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid var(--border); }
+.cp-lat { font-size: 12px; font-weight: 700; font-family: ui-monospace, monospace; text-align: right; }
+.cp-lat.good { color: var(--ok); }
+.cp-lat.mid { color: var(--warn); }
+.cp-lat.bad { color: var(--danger); }
+.cp-lat.none { color: var(--text-muted); }
+
+/* Drawer / Import box */
+.cp-drawer {
+	display: none; background: var(--surface-2); border: 1px dashed var(--accent);
+	border-radius: 12px; padding: 14px; margin-bottom: 14px;
+}
+.cp-drawer.open { display: block; }
+
+/* Form Elements */
+.cp-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 720px) { .cp-form-grid { grid-template-columns: 1fr; } }
+.cp-field { display: flex; flex-direction: column; gap: 6px; }
+.cp-field.full { grid-column: 1 / -1; }
+.cp-label { font-size: 12px; font-weight: 700; color: var(--text); }
+.cp-hint { font-size: 11px; color: var(--text-muted); }
+.cp-input, .cp-select, .cp-textarea {
+	width: 100%; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
+	padding: 9px 11px; border-radius: var(--radius-sm); font-size: 13px; outline: none; transition: border 0.15s;
+}
+.cp-input:focus, .cp-select:focus, .cp-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cp-textarea { min-height: 86px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; resize: vertical; }
+
+/* Toggle Switch */
+.cp-toggle-row {
+	display: flex; justify-content: space-between; align-items: center; gap: 12px;
+	padding: 11px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.cp-switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+.cp-switch input { opacity: 0; width: 0; height: 0; }
+.cp-slider {
+	position: absolute; cursor: pointer; inset: 0; background: var(--border-strong);
+	transition: 0.22s; border-radius: 999px;
+}
+.cp-slider::before {
+	content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+	background: #fff; transition: 0.22s; border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+.cp-switch input:checked + .cp-slider { background: var(--accent); }
+.cp-switch input:checked + .cp-slider::before { transform: translateX(18px); }
+
+/* Segmented Control & Mem Presets */
+.cp-seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 3px; gap: 4px; }
+.cp-seg-btn {
+	border: none; background: transparent; color: var(--text-muted); padding: 7px 14px;
+	border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
+}
+.cp-seg-btn.active { background: var(--accent); color: #fff; }
+
+/* Subscribe List */
+.cp-sub-item {
+	display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+	padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border);
+	border-radius: 10px; margin-bottom: 10px;
+}
+.cp-sub-meta { min-width: 0; flex: 1; }
+.cp-sub-name { font-weight: 700; font-size: 14px; }
+.cp-sub-url { font-size: 12px; color: var(--text-muted); font-family: monospace; word-break: break-all; margin-top: 2px; }
+
+/* LAN Online Devices Chips */
+.cp-dev-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-dev-chip {
+	display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px;
+	background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 9px;
+	font-size: 12px; color: var(--text);
+}
+.cp-dev-chip b { font-weight: 700; }
+.cp-dev-chip code { font-size: 11px; color: var(--text-muted); font-family: ui-monospace, monospace; }
+.cp-dev-add {
+	border: 1px solid var(--border-strong); background: var(--surface); color: var(--accent);
+	padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.cp-dev-add:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.cp-iface-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.cp-iface-opt {
+	display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+	background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 8px;
+	font-size: 13px; font-weight: 600; cursor: pointer;
+}
+
+/* Terminal Log Box (Force override LuCI Bootstrap pre white background) */
+#meowgate-app .cp-term {
+	background: #0b1020 !important; color: #e2e8f0 !important; border-radius: 12px; overflow: hidden;
+	border: 1px solid rgba(148, 163, 184, 0.22); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+}
+#meowgate-app .cp-term-bar {
+	display: flex; justify-content: space-between; align-items: center; padding: 9px 14px;
+	background: #131c31 !important; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+#meowgate-app .cp-term-dots { display: flex; gap: 6px; }
+#meowgate-app .cp-term-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+#meowgate-app pre.cp-term-body {
+	margin: 0 !important; padding: 14px 16px !important; max-height: 440px; overflow: auto;
+	background: #0b1020 !important; color: #e2e8f0 !important; border: none !important;
+	border-radius: 0 !important; box-shadow: none !important;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+	font-size: 12.5px !important; line-height: 1.7 !important; white-space: pre-wrap; word-break: break-word;
+}
+#meowgate-app .cp-log-ts { color: #7dd3fc; }
+#meowgate-app .cp-log-ok { color: #4ade80; font-weight: 600; }
+#meowgate-app .cp-log-warn { color: #fbbf24; font-weight: 600; }
+#meowgate-app .cp-log-err { color: #f87171; font-weight: 600; }
+
+/* Toast */
+.cp-toast-wrap { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.cp-toast {
+	padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #fff;
+	box-shadow: 0 10px 26px rgba(0,0,0,0.22); min-width: 220px; max-width: 380px;
+	animation: cpSlideIn 0.22s ease;
+}
+.cp-toast.ok { background: linear-gradient(135deg, #059669, #10b981); }
+.cp-toast.err { background: linear-gradient(135deg, #dc2626, #ef4444); }
+.cp-toast.info { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+@keyframes cpSlideIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+</style>
+
+<div id="meowgate-app" data-theme="light">
+	<div id="cp-toasts" class="cp-toast-wrap"></div>
+
+	<!-- Top Hero -->
+	<div class="cp-hero">
+		<div class="cp-brand">
+			<div class="cp-logo" aria-hidden="true">
+				<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M4 11V5l4 3h8l4-3v6a8 8 0 0 1-16 0z"/>
+					<circle cx="9.5" cy="12.5" r="1" fill="#fff"/>
+					<circle cx="14.5" cy="12.5" r="1" fill="#fff"/>
+					<path d="M10.5 15.5c.8.6 2.2.6 3 0"/>
+				</svg>
+			</div>
+			<div>
+				<div class="cp-title-row">
+					<h2 class="cp-title">MeowGate</h2>
+					<span class="cp-ver">v1.1.0 · MT3000</span>
+					<span id="cp-status-pill" class="cp-pill stopped"><span class="cp-dot"></span><span>检测中</span></span>
+				</div>
+				<div class="cp-sub" id="cp-xray-ver">Xray 核心 · OpenWrt 原生 procd 守护</div>
+			</div>
+		</div>
+		<div class="cp-actions">
+			<button class="cp-btn ok" id="cp-btn-204" onclick="CP.testUrl()">⚡ 测试连通</button>
+			<button class="cp-btn primary" onclick="CP.action('start')">▶ 启动</button>
+			<button class="cp-btn" onclick="CP.action('restart')">↻ 重启</button>
+			<button class="cp-btn danger" onclick="CP.action('stop')">■ 停止</button>
+			<button class="cp-btn icon" id="cp-theme-btn" title="切换亮/暗色主题" onclick="CP.toggleTheme()">🌙</button>
+		</div>
+	</div>
+
+	<!-- SSR Plus+ Coexist Alert -->
+	<div id="cp-ssrp-banner" class="cp-banner">
+		<span>⚠️ 检测到 <b>ShadowSocksR Plus+</b> 当前正在运行。为防端口与防火墙冲突，建议一键平滑切换：</span>
+		<button class="cp-btn primary sm" onclick="CP.action('switch_from_ssrp')">一键停用 SSR Plus+ 并启用 MeowGate</button>
+	</div>
+
+	<!-- 4 Metric Cards -->
+	<div class="cp-grid-4">
+		<div class="cp-stat">
+			<div class="cp-stat-top">
+				<span class="cp-stat-label">当前激活节点</span>
+				<span>🌐</span>
+			</div>
+			<div class="cp-stat-val" id="cp-cur-node">未选择</div>
+			<div class="cp-stat-sub" id="cp-cur-addr">请在下方选择一个节点</div>
+		</div>
+		<div class="cp-stat">
+			<div class="cp-stat-top">
+				<span class="cp-stat-label">Xray 内存 / GOMEMLIMIT</span>
+				<span>🧠</span>
+			</div>
+			<div class="cp-stat-val" id="cp-xray-mem">0 MB / 150MiB</div>
+			<div class="cp-progress"><div id="cp-xray-bar" class="cp-progress-bar" style="width:0%"></div></div>
+		</div>
+		<div class="cp-stat">
+			<div class="cp-stat-top">
+				<span class="cp-stat-label">MT3000 整机可用内存</span>
+				<span>💾</span>
+			</div>
+			<div class="cp-stat-val" id="cp-sys-mem">- / - MB</div>
+			<div class="cp-progress"><div id="cp-sys-bar" class="cp-progress-bar" style="width:0%"></div></div>
+		</div>
+		<div class="cp-stat">
+			<div class="cp-stat-top">
+				<span class="cp-stat-label">分流策略 & 守护状态</span>
+				<span>🛡️</span>
+			</div>
+			<div class="cp-stat-val" id="cp-mode-val">大陆白名单</div>
+			<div class="cp-stat-sub" id="cp-mode-sub">procd 守护 · 无 dns2tcp</div>
+		</div>
+	</div>
+
+	<!-- Top Level Navigation (3 Clean Main Tabs) -->
+	<div class="cp-tabs">
+		<button class="cp-tab active" data-tab="nodes" onclick="CP.switchTab('nodes')">📡 节点</button>
+		<button class="cp-tab" data-tab="config" onclick="CP.switchTab('config')">⚙️ 配置</button>
+		<button class="cp-tab" data-tab="diag" onclick="CP.switchTab('diag')">🩺 诊断</button>
+	</div>
+
+	<!-- MAIN TAB 1: 节点 (子 Tab: 节点列表 / 订阅管理) -->
+	<div id="tab-nodes" class="cp-panel active">
+		<div class="cp-card">
+			<div class="cp-subtabs" data-group="nodes">
+				<button class="cp-subtab active" data-sub="node-list" onclick="CP.switchSub('nodes','node-list')">节点列表</button>
+				<button class="cp-subtab" data-sub="node-subs" onclick="CP.switchSub('nodes','node-subs')">订阅管理</button>
+			</div>
+
+			<!-- 子 Tab 1.1: 节点列表 -->
+			<div id="sub-node-list" class="cp-subpanel active" data-group="nodes">
+				<div class="cp-toolbar">
+					<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+						<input id="cp-search" class="cp-search" type="text" placeholder="搜索节点名称或服务器..." oninput="CP.renderNodes()">
+						<div class="cp-filters" id="cp-proto-filters">
+							<button class="cp-chip active" data-proto="all" onclick="CP.setProtoFilter('all')">全部</button>
+							<button class="cp-chip" data-proto="vless" onclick="CP.setProtoFilter('vless')">VLESS</button>
+							<button class="cp-chip" data-proto="vmess" onclick="CP.setProtoFilter('vmess')">VMess</button>
+							<button class="cp-chip" data-proto="trojan" onclick="CP.setProtoFilter('trojan')">Trojan</button>
+							<button class="cp-chip" data-proto="shadowsocks" onclick="CP.setProtoFilter('shadowsocks')">SS</button>
+							<button class="cp-chip" data-proto="hysteria2" onclick="CP.setProtoFilter('hysteria2')">HY2</button>
+						</div>
+					</div>
+					<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+						<button class="cp-btn sm" id="cp-sort-btn" onclick="CP.toggleSort()">↕ 延迟排序</button>
+						<button class="cp-btn sm" id="cp-view-btn" onclick="CP.toggleViewMode()">⊞ 卡片视图</button>
+						<button class="cp-btn sm" onclick="CP.action('test_all')">📶 全部测速</button>
+						<button class="cp-btn sm" onclick="CP.action('sub_update')">↻ 同步订阅</button>
+						<button class="cp-btn primary sm" onclick="CP.toggleImport()">＋ 导入链接</button>
+					</div>
+				</div>
+
+				<div id="cp-import-drawer" class="cp-drawer">
+					<div class="cp-label" style="margin-bottom:6px;">粘贴单条或多条分享链接（支持 vless:// · vmess:// · trojan:// · ss:// · hysteria2:// · hy2:// 或 Base64）</div>
+					<textarea id="cp-uri-text" class="cp-textarea" placeholder="vless://...&#10;hysteria2://..."></textarea>
+					<div style="margin-top:8px;display:flex;gap:8px;">
+						<button class="cp-btn primary sm" onclick="CP.importUris()">解析并导入</button>
+						<button class="cp-btn sm" onclick="CP.toggleImport(false)">收起</button>
+					</div>
+				</div>
+
+				<div id="cp-node-container"></div>
+			</div>
+
+			<!-- 子 Tab 1.2: 订阅管理 -->
+			<div id="sub-node-subs" class="cp-subpanel" data-group="nodes">
+				<div class="cp-card-head">
+					<div>
+						<h3 class="cp-card-title">机场订阅地址</h3>
+						<p class="cp-card-desc">更新订阅时自动保留手动导入的自建节点。</p>
+					</div>
+					<button class="cp-btn primary sm" onclick="CP.action('sub_update')">↻ 拉取并更新全部</button>
+				</div>
+
+				<div id="cp-sub-list"></div>
+
+				<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px;padding-top:12px;border-top:1px solid var(--border);">
+					<input id="cp-new-sub-alias" class="cp-input" style="max-width:180px;" placeholder="订阅名称（如 主力机场）">
+					<input id="cp-new-sub-url" class="cp-input" style="flex:1;min-width:240px;" placeholder="https://example.com/subscribe?token=...">
+					<button class="cp-btn primary" onclick="CP.addSub()">＋ 添加订阅</button>
+				</div>
+
+				<div class="cp-card-head" style="padding-top:14px;border-top:1px solid var(--border);">
+					<div>
+						<h3 class="cp-card-title">拉取与过滤选项</h3>
+						<p class="cp-card-desc">自动剔除流量提醒、到期时间等无效提示节点。</p>
+					</div>
+					<button class="cp-btn primary sm" onclick="CP.saveSubOpts()">保存选项</button>
+				</div>
+				<div class="cp-form-grid">
+					<div class="cp-field">
+						<div class="cp-toggle-row">
+							<div>
+								<div class="cp-label">通过代理拉取订阅</div>
+								<div class="cp-hint">订阅地址被墙时开启（走本地混合代理端口）</div>
+							</div>
+							<label class="cp-switch"><input id="sub-proxy" type="checkbox"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">User-Agent</label>
+						<input id="sub-ua" class="cp-input" type="text">
+					</div>
+					<div class="cp-field full">
+						<label class="cp-label">排除节点关键词（用 | 或 / 分隔）</label>
+						<input id="sub-filter" class="cp-input" type="text">
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- MAIN TAB 2: 配置 (子 Tab: 基础与端口 / 内存与DNS / 局域网控制 / 域名与IP规则) -->
+	<div id="tab-config" class="cp-panel">
+		<div class="cp-card">
+			<div class="cp-subtabs" data-group="config">
+				<button class="cp-subtab active" data-sub="cfg-basic" onclick="CP.switchSub('config','cfg-basic')">基础与端口</button>
+				<button class="cp-subtab" data-sub="cfg-memdns" onclick="CP.switchSub('config','cfg-memdns')">内存与 DNS</button>
+				<button class="cp-subtab" data-sub="cfg-lan" onclick="CP.switchSub('config','cfg-lan')">局域网控制</button>
+				<button class="cp-subtab" data-sub="cfg-wan" onclick="CP.switchSub('config','cfg-wan')">域名与 IP 规则</button>
+			</div>
+
+			<!-- 子 Tab 2.1: 基础与端口 -->
+			<div id="sub-cfg-basic" class="cp-subpanel active" data-group="config">
+				<div class="cp-card-head">
+					<div>
+						<h3 class="cp-card-title">核心分流模式与端口</h3>
+						<p class="cp-card-desc">国内流量直接在内核 ipset 层放行，不进入 Xray，更低延迟、更省内存。</p>
+					</div>
+					<button class="cp-btn primary sm" onclick="CP.saveSettings()">💾 保存并重启生效</button>
+				</div>
+				<div class="cp-form-grid">
+					<div class="cp-field full">
+						<label class="cp-label">分流模式</label>
+						<div class="cp-seg" id="set-mode-seg">
+							<button type="button" class="cp-seg-btn active" data-val="chnroute" onclick="CP.pickSeg('set-mode-seg','chnroute')">大陆白名单（推荐）</button>
+							<button type="button" class="cp-seg-btn" data-val="global" onclick="CP.pickSeg('set-mode-seg','global')">全局代理</button>
+						</div>
+					</div>
+					<div class="cp-field">
+						<div class="cp-toggle-row">
+							<div><div class="cp-label">UDP 透明代理 (TPROXY)</div><div class="cp-hint">游戏/QUIC 需要时开启，日常关更省内存</div></div>
+							<label class="cp-switch"><input id="set-udp" type="checkbox"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field">
+						<div class="cp-toggle-row">
+							<div><div class="cp-label">本地混合代理 (SOCKS5 + HTTP)</div><div class="cp-hint">局域网设备可直接连接此端口</div></div>
+							<label class="cp-switch"><input id="set-socks" type="checkbox" onchange="CP.syncConditionalUI()"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field" id="set-socks-lan-wrap">
+						<div class="cp-toggle-row">
+							<div><div class="cp-label">混合代理仅监听局域网 (安全)</div><div class="cp-hint" id="set-lan-ip-hint">仅绑定本机与 LAN IP，不暴露在 WAN 口</div></div>
+							<label class="cp-switch"><input id="set-socks-lan" type="checkbox"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field">
+						<div class="cp-toggle-row">
+							<div><div class="cp-label">节点假死自动故障转移 (Failover)</div><div class="cp-hint">连续多次外网不通且 WAN 正常时自动切备用节点</div></div>
+							<label class="cp-switch"><input id="set-failover" type="checkbox" onchange="CP.syncConditionalUI()"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field" id="set-fo-params-wrap" style="display:none;">
+						<label class="cp-label">故障转移参数：检测间隔(秒) / 连续失败阈值(次)</label>
+						<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+							<input id="set-fo-interval" class="cp-input" type="number" placeholder="120">
+							<input id="set-fo-fails" class="cp-input" type="number" placeholder="3">
+						</div>
+					</div>
+					<div class="cp-field full">
+						<label class="cp-label">混合代理端口 / TCP 透明端口 / UDP TPROXY 端口</label>
+						<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+							<input id="set-socks-port" class="cp-input" type="number" placeholder="1080">
+							<input id="set-tcp-port" class="cp-input" type="number" placeholder="1234">
+							<input id="set-udp-port" class="cp-input" type="number" placeholder="1235">
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- 子 Tab 2.2: 内存与 DNS -->
+			<div id="sub-cfg-memdns" class="cp-subpanel" data-group="config">
+				<div class="cp-card-head">
+					<div>
+						<h3 class="cp-card-title">防 OOM 内存守护 & 内置 DNS</h3>
+						<p class="cp-card-desc">专为 MT3000 512MB 无 Swap 打造，Xray 内置 DNS 直出，彻底淘汰 dns2tcp。</p>
+					</div>
+					<button class="cp-btn primary sm" onclick="CP.saveSettings()">💾 保存并重启生效</button>
+				</div>
+				<div class="cp-form-grid">
+					<div class="cp-field full">
+						<label class="cp-label">Xray 内存软上限 (GOMEMLIMIT)</label>
+						<div class="cp-seg" id="set-mem-seg">
+							<button type="button" class="cp-seg-btn" data-val="100MiB" onclick="CP.pickSeg('set-mem-seg','100MiB')">100MiB 保守</button>
+							<button type="button" class="cp-seg-btn" data-val="128MiB" onclick="CP.pickSeg('set-mem-seg','128MiB')">128MiB 稳妥</button>
+							<button type="button" class="cp-seg-btn active" data-val="150MiB" onclick="CP.pickSeg('set-mem-seg','150MiB')">150MiB 推荐</button>
+							<button type="button" class="cp-seg-btn" data-val="180MiB" onclick="CP.pickSeg('set-mem-seg','180MiB')">180MiB 宽松</button>
+						</div>
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">国外上游 DNS (经代理 TCP 查询)</label>
+						<input id="set-rdns" class="cp-input" type="text" placeholder="8.8.8.8">
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">国内直连 DNS</label>
+						<input id="set-cdns" class="cp-input" type="text" placeholder="223.5.5.5">
+					</div>
+					<div class="cp-field">
+						<div class="cp-toggle-row">
+							<div><div class="cp-label">过滤国外域名 IPv6 (AAAA)</div><div class="cp-hint">Xray 原生 UseIPv4 过滤，防 IPv6 漏流</div></div>
+							<label class="cp-switch"><input id="set-aaaa" type="checkbox"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field">
+						<div class="cp-toggle-row">
+							<div><div class="cp-label">Apple CDN 国内直连加速</div><div class="cp-hint">App Store / iCloud 自动解析国内节点</div></div>
+							<label class="cp-switch"><input id="set-apple" type="checkbox"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">GOGC 回收阈值</label>
+						<input id="set-gogc" class="cp-input" type="number" placeholder="100">
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">Xray 日志级别</label>
+						<select id="set-loglevel" class="cp-select">
+							<option value="none">none</option>
+							<option value="error">error</option>
+							<option value="warning">warning (推荐)</option>
+							<option value="info">info</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<!-- 子 Tab 2.3: 局域网控制 -->
+			<div id="sub-cfg-lan" class="cp-subpanel" data-group="config">
+				<div class="cp-card-head">
+					<div>
+						<h3 class="cp-card-title">LAN 设备、接口与目标端口控制</h3>
+						<p class="cp-card-desc">保存后仅热刷新防火墙规则，不重启 Xray 核心、不断现有连接。</p>
+					</div>
+					<button class="cp-btn primary sm" onclick="CP.saveAccess()">💾 保存并热生效</button>
+				</div>
+				<div class="cp-form-grid">
+					<div class="cp-field full">
+						<label class="cp-label">内网主机控制模式</label>
+						<div class="cp-seg" id="ac-mode-seg">
+							<button type="button" class="cp-seg-btn active" data-val="all" onclick="CP.pickLanMode('all')">全部设备按分流代理</button>
+							<button type="button" class="cp-seg-btn" data-val="whitelist" onclick="CP.pickLanMode('whitelist')">仅代理名单内设备 (白名单)</button>
+							<button type="button" class="cp-seg-btn" data-val="blacklist" onclick="CP.pickLanMode('blacklist')">排除名单内设备 (黑名单)</button>
+						</div>
+					</div>
+					<div class="cp-field full" id="ac-lan-list-wrap" style="display:none;gap:12px;">
+						<div style="display:flex;flex-direction:column;gap:6px;">
+							<label class="cp-label">当前在线局域网设备（点 +IP 或 +MAC 快速加入下方名单）</label>
+							<div id="ac-online-devs" class="cp-dev-grid">
+								<span class="cp-hint">正在扫描在线设备...</span>
+							</div>
+						</div>
+						<div style="display:flex;flex-direction:column;gap:6px;">
+							<label class="cp-label" id="ac-lan-ips-label">设备名单（IP / CIDR / MAC，每行一条）</label>
+							<textarea id="ac-lan-ips" class="cp-textarea" placeholder="192.168.8.100&#10;AA:BB:CC:DD:EE:FF"></textarea>
+						</div>
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">生效局域网接口（全不勾选 = 所有接口）</label>
+						<div id="ac-ifaces" class="cp-iface-list"></div>
+					</div>
+					<div class="cp-field">
+						<div class="cp-toggle-row" style="margin-top:20px;">
+							<div><div class="cp-label">路由器自身流量走代理</div><div class="cp-hint">控制 MT3000 本机发出流量是否走代理</div></div>
+							<label class="cp-switch"><input id="ac-rproxy" type="checkbox"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field full">
+						<label class="cp-label">目标端口过滤（选「仅常用端口」可让 BT/冷门下载自动直连）</label>
+						<div class="cp-seg" id="ac-dports-seg">
+							<button type="button" class="cp-seg-btn active" data-val="all" onclick="CP.pickDports('all')">全部端口</button>
+							<button type="button" class="cp-seg-btn" data-val="common" onclick="CP.pickDports('common')">仅常用端口</button>
+							<button type="button" class="cp-seg-btn" data-val="custom" onclick="CP.pickDports('custom')">自定义端口</button>
+						</div>
+					</div>
+					<div class="cp-field full" id="ac-custom-dports-wrap" style="display:none;">
+						<label class="cp-label">自定义目标端口（逗号分隔）</label>
+						<input id="ac-custom-dports" class="cp-input" type="text" placeholder="22,53,80,443,8080,8443">
+					</div>
+				</div>
+			</div>
+
+			<!-- 子 Tab 2.4: 域名与 IP 规则 -->
+			<div id="sub-cfg-wan" class="cp-subpanel" data-group="config">
+				<div class="cp-card-head">
+					<div>
+						<h3 class="cp-card-title">WAN 域名 / IP 名单与大陆白名单</h3>
+						<p class="cp-card-desc">大陆 IP 白名单 <b id="cp-chn-count">0</b> 条 · 完整国内域名表 <b id="cp-cdom-count">0</b> 条（修改后热生效不断核心）。</p>
+					</div>
+					<div style="display:flex;gap:8px;flex-wrap:wrap;">
+						<button class="cp-btn sm" onclick="CP.action('update_chnroute')">↻ 更新大陆 IP 段</button>
+						<button class="cp-btn sm" onclick="CP.action('update_china_domains')">↻ 更新国内域名表</button>
+						<button class="cp-btn primary sm" onclick="CP.saveAccess()">💾 保存并热生效</button>
+					</div>
+				</div>
+				<div class="cp-form-grid">
+					<div class="cp-field full">
+						<div class="cp-toggle-row">
+							<div>
+								<div class="cp-label">启用完整国内直连域名表 (dnsmasq-china-list)</div>
+								<div class="cp-hint">先点右上角「更新国内域名表」拉取约 5 万条国内域名，让小众国内站 100% 走国内最近 CDN，不占 Xray 内存</div>
+							</div>
+							<label class="cp-switch"><input id="ac-china-dom" type="checkbox"><span class="cp-slider"></span></label>
+						</div>
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">强制走代理的 IP / CIDR（每行一条）</label>
+						<textarea id="set-proxy-ips" class="cp-textarea"></textarea>
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">不走代理（直连）的 IP / CIDR（每行一条）</label>
+						<textarea id="set-bypass-ips" class="cp-textarea"></textarea>
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">强制走代理的域名（每行一条）</label>
+						<textarea id="set-proxy-domains" class="cp-textarea" placeholder="openai.com&#10;claude.ai"></textarea>
+					</div>
+					<div class="cp-field">
+						<label class="cp-label">强制直连的域名（每行一条）</label>
+						<textarea id="set-direct-domains" class="cp-textarea" placeholder="my-nas.example.com"></textarea>
+					</div>
+					<div class="cp-field full">
+						<label class="cp-label">禁止连接的域名（dnsmasq 直接屏蔽拦截，每行一条）</label>
+						<textarea id="ac-block-domains" class="cp-textarea" placeholder="ads.example.com&#10;telemetry.example.com"></textarea>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- MAIN TAB 3: 诊断 (子 Tab: 运行日志 / 系统体检) -->
+	<div id="tab-diag" class="cp-panel">
+		<div class="cp-card">
+			<div class="cp-subtabs" data-group="diag">
+				<button class="cp-subtab active" data-sub="diag-log" onclick="CP.switchSub('diag','diag-log');CP.showLogView();">运行日志</button>
+				<button class="cp-subtab" data-sub="diag-doc" onclick="CP.switchSub('diag','diag-doc');CP.runDoctor();">系统体检 (Doctor)</button>
+			</div>
+
+			<div id="sub-diag-log" class="cp-subpanel active" data-group="diag">
+				<div class="cp-card-head">
+					<div>
+						<h3 class="cp-card-title">实时运行日志</h3>
+						<p class="cp-card-desc">每 10 秒自动刷新最近 100 行记录。</p>
+					</div>
+					<div style="display:flex;gap:8px;">
+						<button class="cp-btn sm" onclick="CP.refresh()">↻ 刷新</button>
+						<button class="cp-btn danger sm" onclick="CP.action('clear_log')">🗑 清空</button>
+					</div>
+				</div>
+				<div class="cp-term">
+					<div class="cp-term-bar">
+						<div class="cp-term-dots">
+							<span style="background:#ef4444"></span>
+							<span style="background:#f59e0b"></span>
+							<span style="background:#10b981"></span>
+						</div>
+						<span style="font-size:12px;color:#94a3b8;font-family:monospace;">/var/log/meowgate.log</span>
+					</div>
+					<pre id="cp-log-body" class="cp-term-body">(暂无日志)</pre>
+				</div>
+			</div>
+
+			<div id="sub-diag-doc" class="cp-subpanel" data-group="diag">
+				<div class="cp-card-head">
+					<div>
+						<h3 class="cp-card-title">MeowGate 一键系统体检</h3>
+						<p class="cp-card-desc">检查 Xray 核心版本、内存上限环境变量、配置校验、iptables 链与 dnsmasq 状态。</p>
+					</div>
+					<button class="cp-btn primary sm" onclick="CP.runDoctor()">🩺 重新体检</button>
+				</div>
+				<div class="cp-term">
+					<div class="cp-term-bar">
+						<div class="cp-term-dots">
+							<span style="background:#ef4444"></span>
+							<span style="background:#f59e0b"></span>
+							<span style="background:#10b981"></span>
+						</div>
+						<span style="font-size:12px;color:#94a3b8;font-family:monospace;">meowgate doctor</span>
+					</div>
+					<pre id="cp-doc-body" class="cp-term-body">点击上方「重新体检」开始检测...</pre>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+(function() {
+	var STATUS_URL = '<%=url("admin/services/meowgate/api_status")%>';
+	var ACTION_URL = '<%=url("admin/services/meowgate/api_action")%>';
+	var CSRF_TOKEN = '<%=token%>';
+
+	var state = {
+		data: null,
+		protoFilter: 'all',
+		formHydrated: false,
+		unmaskedSubs: {},
+		viewMode: 'list',
+		sortByLat: false
+	};
+	try {
+		var savedView = localStorage.getItem('meowgate_view_mode');
+		if (savedView === 'card' || savedView === 'list') state.viewMode = savedView;
+	} catch (e) {}
+
+	var rootEl = document.getElementById('meowgate-app');
+
+	function initTheme() {
+		var saved = null;
+		try { saved = localStorage.getItem('meowgate_theme'); } catch (e) {}
+		if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+			saved = 'dark';
+		}
+		applyTheme(saved === 'dark' ? 'dark' : 'light');
+	}
+
+	function applyTheme(t) {
+		rootEl.setAttribute('data-theme', t);
+		document.getElementById('cp-theme-btn').textContent = (t === 'dark') ? '☀️' : '🌙';
+		try { localStorage.setItem('meowgate_theme', t); } catch (e) {}
+	}
+
+	function esc(s) {
+		return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+	}
+
+	function toast(ok, msg, type) {
+		var wrap = document.getElementById('cp-toasts');
+		var el = document.createElement('div');
+		el.className = 'cp-toast ' + (type || (ok ? 'ok' : 'err'));
+		el.textContent = msg || '';
+		wrap.appendChild(el);
+		setTimeout(function() {
+			el.style.opacity = '0';
+			el.style.transition = 'opacity 0.25s';
+			setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+		}, 3200);
+	}
+
+	function parseMiB(str) {
+		var m = String(str || '150').match(/(\d+)/);
+		return m ? parseInt(m[1], 10) : 150;
+	}
+
+	function setSeg(id, val) {
+		var box = document.getElementById(id);
+		if (!box) return;
+		var btns = box.querySelectorAll('.cp-seg-btn');
+		btns.forEach(function(b) {
+			b.classList.toggle('active', b.getAttribute('data-val') === val);
+		});
+	}
+
+	function getSeg(id) {
+		var active = document.querySelector('#' + id + ' .cp-seg-btn.active');
+		return active ? active.getAttribute('data-val') : '';
+	}
+
+	function post(params) {
+		var payload = Object.assign({ token: CSRF_TOKEN }, params || {});
+		var body = new URLSearchParams(payload);
+		return fetch(ACTION_URL, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: body.toString()
+		}).then(function(r) { return r.json(); });
+	}
+
+	function hydrateForms(d) {
+		var s = d.settings || {};
+		setSeg('set-mode-seg', s.run_mode || 'chnroute');
+		setSeg('set-mem-seg', s.mem_limit || '150MiB');
+		document.getElementById('set-udp').checked = !!s.udp_enable;
+		document.getElementById('set-socks').checked = !!s.socks_enable;
+		document.getElementById('set-socks-lan').checked = !!s.socks_lan_only;
+		document.getElementById('set-failover').checked = !!s.failover_enable;
+		document.getElementById('set-fo-interval').value = s.failover_interval || '120';
+		document.getElementById('set-fo-fails').value = s.failover_fails || '3';
+		document.getElementById('set-socks-port').value = s.socks_port || '1080';
+		document.getElementById('set-tcp-port').value = s.tcp_port || '1234';
+		document.getElementById('set-udp-port').value = s.udp_port || '1235';
+		document.getElementById('set-rdns').value = s.remote_dns || '8.8.8.8';
+		document.getElementById('set-cdns').value = s.china_dns || '223.5.5.5';
+		document.getElementById('set-aaaa').checked = !!s.filter_aaaa;
+		document.getElementById('set-apple').checked = !!s.apple_direct;
+		document.getElementById('set-gogc').value = s.gogc || '100';
+		document.getElementById('set-loglevel').value = s.log_level || 'warning';
+
+		// 访问控制表单
+		setSeg('ac-mode-seg', s.lan_ac_mode || 'all');
+		document.getElementById('ac-lan-ips').value = s.lan_ac_ips || '';
+		document.getElementById('ac-rproxy').checked = !!s.router_proxy;
+		document.getElementById('ac-china-dom').checked = !!s.china_domains_enable;
+		var dm = s.dports_mode || 'all';
+		setSeg('ac-dports-seg', dm);
+		document.getElementById('ac-custom-dports-wrap').style.display = (dm === 'custom') ? 'flex' : 'none';
+		document.getElementById('ac-custom-dports').value = s.custom_dports || '22,53,80,143,443,465,587,853,993,995,8080,8443,9418';
+		document.getElementById('set-proxy-ips').value = s.proxy_ips || '';
+		document.getElementById('set-bypass-ips').value = s.bypass_ips || '';
+		document.getElementById('set-proxy-domains').value = s.proxy_domains || '';
+		document.getElementById('set-direct-domains').value = s.direct_domains || '';
+		document.getElementById('ac-block-domains').value = s.block_domains || '';
+		renderIfaces(d.lan_iface_choices || ['br-lan'], s.lan_ifaces || []);
+
+		var so = d.sub_opts || {};
+		document.getElementById('sub-proxy').checked = !!so.proxy;
+		document.getElementById('sub-ua').value = so.user_agent || 'v2rayN/7.0';
+		document.getElementById('sub-filter').value = so.filter_words || '';
+		syncConditionalUI();
+		state.formHydrated = true;
+	}
+
+	function syncConditionalUI() {
+		var lanMode = getSeg('ac-mode-seg') || 'all';
+		var lanWrap = document.getElementById('ac-lan-list-wrap');
+		var lanLbl = document.getElementById('ac-lan-ips-label');
+		if (lanWrap) {
+			lanWrap.style.display = (lanMode === 'all') ? 'none' : 'flex';
+		}
+		if (lanLbl) {
+			lanLbl.textContent = (lanMode === 'whitelist')
+				? '白名单设备（仅以下 IP / CIDR / MAC 走代理，每行一条）'
+				: '黑名单设备（以下 IP / CIDR / MAC 排除代理直连，每行一条）';
+		}
+		var socksWrap = document.getElementById('set-socks-lan-wrap');
+		if (socksWrap) {
+			socksWrap.style.display = document.getElementById('set-socks').checked ? 'flex' : 'none';
+		}
+		var foWrap = document.getElementById('set-fo-params-wrap');
+		if (foWrap) {
+			foWrap.style.display = document.getElementById('set-failover').checked ? 'flex' : 'none';
+		}
+	}
+
+	function renderIfaces(choices, selected) {
+		var box = document.getElementById('ac-ifaces');
+		var selMap = {};
+		(selected || []).forEach(function(x) { selMap[x] = true; });
+		var html = '';
+		(choices || []).forEach(function(dev) {
+			html += '<label class="cp-iface-opt"><input type="checkbox" class="ac-iface-cb" value="' + esc(dev) + '" '
+				+ (selMap[dev] ? 'checked' : '') + '><span>' + esc(dev) + '</span></label>';
+		});
+		box.innerHTML = html || '<span class="cp-hint">未检测到网桥接口</span>';
+	}
+
+	function renderOnlineDevices(devs) {
+		var box = document.getElementById('ac-online-devs');
+		if (!devs || devs.length === 0) {
+			box.innerHTML = '<span class="cp-hint">暂未发现 DHCP/ARP 在线设备，可在下方手动输入 IP 或 MAC。</span>';
+			return;
+		}
+		var html = '';
+		devs.forEach(function(dev) {
+			var title = dev.name ? (esc(dev.name) + ' · ') : '';
+			html += '<div class="cp-dev-chip">'
+				+ '<span><b>' + title + esc(dev.ip) + '</b> <code>' + esc(dev.mac) + '</code></span>'
+				+ '<button type="button" class="cp-dev-add" onclick="CP.addLanTarget(\'' + esc(dev.ip) + '\')">+IP</button>'
+				+ (dev.mac ? '<button type="button" class="cp-dev-add" onclick="CP.addLanTarget(\'' + esc(dev.mac) + '\')">+MAC</button>' : '')
+				+ '</div>';
+		});
+		box.innerHTML = html;
+	}
+
+	function renderSubs(subs) {
+		var el = document.getElementById('cp-sub-list');
+		if (!subs || subs.length === 0) {
+			el.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px;">暂无订阅链接，可在下方添加一条机场订阅 URL。</div>';
+			return;
+		}
+		var html = '';
+		subs.forEach(function(s) {
+			var showRaw = !!state.unmaskedSubs[s.id];
+			var dispUrl = showRaw ? s.url : (s.masked_url || s.url);
+			html += '<div class="cp-sub-item">'
+				+ '<label class="cp-switch"><input type="checkbox" ' + (s.enabled ? 'checked' : '') + ' onchange="CP.toggleSub(\'' + esc(s.id) + '\')"><span class="cp-slider"></span></label>'
+				+ '<div class="cp-sub-meta">'
+				+ '<div class="cp-sub-name">' + esc(s.alias) + '</div>'
+				+ '<div class="cp-sub-url">' + esc(dispUrl) + '</div>'
+				+ '</div>'
+				+ '<div style="display:flex;gap:6px;">'
+				+ '<button class="cp-btn sm" title="显示/隐藏 Token" onclick="CP.toggleSubMask(\'' + esc(s.id) + '\')">' + (showRaw ? '🙈' : '👁️') + '</button>'
+				+ '<button class="cp-btn sm" onclick="CP.updateOneSub(\'' + esc(s.id) + '\')">更新</button>'
+				+ '<button class="cp-btn danger sm" onclick="CP.delSub(\'' + esc(s.id) + '\')">删除</button>'
+				+ '</div></div>';
+		});
+		el.innerHTML = html;
+	}
+
+	function fmtLogHtml(raw) {
+		if (!raw || !raw.trim()) return '(暂无日志)';
+		return raw.split(/\r?\n/).map(function(line) {
+			var s = esc(line);
+			s = s.replace(/^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})/, '<span class="cp-log-ts">$1</span>');
+			if (/失败|错误|Fail-Safe|异常/.test(line)) {
+				return '<span class="cp-log-err">' + s + '</span>';
+			}
+			if (/警告|跳过/.test(line)) {
+				return '<span class="cp-log-warn">' + s + '</span>';
+			}
+			if (/启动成功|解析\s+\d+|更新成功|自动切换/.test(line)) {
+				return '<span class="cp-log-ok">' + s + '</span>';
+			}
+			return s;
+		}).join('\n');
+	}
+
+	function renderNodes() {
+		var d = state.data;
+		if (!d) return;
+		var viewBtn = document.getElementById('cp-view-btn');
+		var sortBtn = document.getElementById('cp-sort-btn');
+		if (viewBtn) viewBtn.textContent = (state.viewMode === 'list') ? '⊞ 卡片视图' : '☰ 列表视图';
+		if (sortBtn) sortBtn.textContent = state.sortByLat ? '↕ 延迟升序 ✓' : '↕ 延迟排序';
+
+		var kw = (document.getElementById('cp-search').value || '').trim().toLowerCase();
+		var box = document.getElementById('cp-node-container');
+		var list = (d.nodes || []).filter(function(n) {
+			if (state.protoFilter !== 'all' && n.protocol !== state.protoFilter) return false;
+			if (kw && (n.alias + ' ' + n.server).toLowerCase().indexOf(kw) === -1) return false;
+			return true;
+		});
+
+		if (list.length === 0) {
+			box.innerHTML = '<div style="padding:28px;text-align:center;color:var(--text-muted);font-size:13px;">没有匹配的节点，点击右上角「＋ 导入链接」或添加订阅吧～</div>';
+			return;
+		}
+
+		// 建立订阅 ID -> 名称映射，按分组归类
+		var subNames = {};
+		(d.subs || []).forEach(function(s) { subNames[s.id] = s.alias || s.id; });
+
+		var groupsMap = {};
+		var groupOrder = [];
+		list.forEach(function(n) {
+			var gKey = n.sub_id ? ('sub:' + n.sub_id) : 'manual';
+			if (!groupsMap[gKey]) {
+				groupsMap[gKey] = {
+					key: gKey,
+					title: n.sub_id ? ('📦 订阅 · ' + (subNames[n.sub_id] || '未知订阅')) : '⭐ 手动自建节点',
+					items: []
+				};
+				groupOrder.push(gKey);
+			}
+			groupsMap[gKey].items.push(n);
+		});
+		// 确保手动自建分组永远排最前面
+		groupOrder.sort(function(a, b) {
+			if (a === 'manual') return -1;
+			if (b === 'manual') return 1;
+			return a.localeCompare(b);
+		});
+
+		var latVal = function(ms) { return (ms && ms > 0) ? ms : 999999; };
+
+		var html = '';
+		groupOrder.forEach(function(gKey) {
+			var grp = groupsMap[gKey];
+			var items = grp.items.slice();
+			if (state.sortByLat) {
+				items.sort(function(a, b) { return latVal(a.latency) - latVal(b.latency); });
+			}
+
+			html += '<div class="cp-group">'
+				+ '<div class="cp-group-head"><span>' + esc(grp.title) + '</span><span class="cp-group-count">' + items.length + ' 个</span></div>';
+
+			if (state.viewMode === 'list') {
+				html += '<div class="cp-node-list">';
+				items.forEach(function(n) {
+					var latCls = 'none', latTxt = '-';
+					if (n.latency > 0) {
+						latTxt = n.latency + ' ms';
+						latCls = n.latency < 150 ? 'good' : (n.latency < 350 ? 'mid' : 'bad');
+					} else if (n.latency < 0) {
+						latTxt = '超时'; latCls = 'bad';
+					}
+					var secTag = (n.security && n.security !== 'none')
+						? '<span class="cp-tag ' + (n.security === 'reality' ? 'reality' : '') + '">' + esc(n.security) + '</span>' : '';
+					html += '<div class="cp-node-row ' + (n.active ? 'active' : '') + '" onclick="CP.useNode(\'' + esc(n.id) + '\')">'
+						+ '<span class="cp-row-dot" title="' + (n.active ? '当前使用中' : '点击启用') + '"></span>'
+						+ '<span class="cp-row-name" title="' + esc(n.alias) + '">' + esc(n.alias) + '</span>'
+						+ '<span class="cp-node-tags cp-row-tags-col">'
+						+ '<span class="cp-tag ' + esc(n.protocol) + '">' + esc(n.protocol) + '</span>'
+						+ secTag
+						+ '<span class="cp-tag">' + esc(n.network) + '</span>'
+						+ (n.flow ? '<span class="cp-tag">vision</span>' : '')
+						+ '</span>'
+						+ '<span class="cp-row-addr">' + esc(n.server) + ':' + esc(n.port) + '</span>'
+						+ '<span class="cp-lat ' + latCls + '">' + latTxt + '</span>'
+						+ '<span class="cp-row-ops" onclick="event.stopPropagation()">'
+						+ (n.active ? '<span class="cp-pill running" style="padding:2px 7px;font-size:11px;">当前</span>' : '<button class="cp-btn sm" style="padding:3px 8px;font-size:11px;" onclick="CP.useNode(\'' + esc(n.id) + '\')">启用</button>')
+						+ '<button class="cp-icon-del" title="删除节点" onclick="CP.delNode(\'' + esc(n.id) + '\')">×</button>'
+						+ '</span></div>';
+				});
+				html += '</div>';
+			} else {
+				html += '<div class="cp-node-grid">';
+				items.forEach(function(n) {
+					var latCls = 'none', latTxt = '未测速';
+					if (n.latency > 0) {
+						latTxt = n.latency + ' ms';
+						latCls = n.latency < 150 ? 'good' : (n.latency < 350 ? 'mid' : 'bad');
+					} else if (n.latency < 0) {
+						latTxt = '超时'; latCls = 'bad';
+					}
+					var secTag = (n.security && n.security !== 'none')
+						? '<span class="cp-tag ' + (n.security === 'reality' ? 'reality' : '') + '">' + esc(n.security) + '</span>' : '';
+					html += '<div class="cp-node ' + (n.active ? 'active' : '') + '" onclick="CP.useNode(\'' + esc(n.id) + '\')">'
+						+ '<div>'
+						+ '<div class="cp-node-top">'
+						+ '<div class="cp-node-name" title="' + esc(n.alias) + '">' + esc(n.alias) + '</div>'
+						+ '<div style="display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation()">'
+						+ (n.active ? '<span class="cp-pill running" style="padding:2px 7px;font-size:10.5px;">使用中</span>' : '')
+						+ '<button class="cp-icon-del" title="删除节点" onclick="CP.delNode(\'' + esc(n.id) + '\')">×</button>'
+						+ '</div></div>'
+						+ '<div class="cp-node-addr">' + esc(n.server) + ':' + esc(n.port) + '</div>'
+						+ '</div>'
+						+ '<div class="cp-node-foot">'
+						+ '<div class="cp-node-tags">'
+						+ '<span class="cp-tag ' + esc(n.protocol) + '">' + esc(n.protocol) + '</span>'
+						+ secTag
+						+ '<span class="cp-tag">' + esc(n.network) + '</span>'
+						+ '</div>'
+						+ '<span class="cp-lat ' + latCls + '">' + latTxt + '</span>'
+						+ '</div></div>';
+				});
+				html += '</div>';
+			}
+			html += '</div>';
+		});
+		box.innerHTML = html;
+	}
+
+	function renderStatus(d) {
+		state.data = d;
+		document.getElementById('cp-ssrp-banner').style.display = d.ssrp_running ? 'flex' : 'none';
+		if (d.xray_ver) {
+			document.getElementById('cp-xray-ver').textContent = d.xray_ver.split('(')[0].trim() + ' · OpenWrt 原生 procd 守护';
+		}
+
+		var pill = document.getElementById('cp-status-pill');
+		pill.className = 'cp-pill ' + (d.running ? 'running' : 'stopped');
+		pill.innerHTML = '<span class="cp-dot"></span><span>' + (d.running ? ('运行中 · PID ' + esc(d.pid)) : '已停止') + '</span>';
+
+		// Active node card
+		var cur = null;
+		(d.nodes || []).forEach(function(n) { if (n.active) cur = n; });
+		document.getElementById('cp-cur-node').textContent = cur ? cur.alias : '未选择节点';
+		document.getElementById('cp-cur-addr').textContent = cur ? (cur.protocol.toUpperCase() + ' · ' + cur.server + ':' + cur.port) : '请导入并启用一个节点';
+
+		// Xray memory bar
+		var limMb = parseMiB(d.settings && d.settings.mem_limit);
+		var rss = d.running ? (d.rss_mb || 0) : 0;
+		var xPct = Math.min(100, Math.round((rss / limMb) * 100));
+		document.getElementById('cp-xray-mem').textContent = rss + ' MB / ' + (d.settings ? d.settings.mem_limit : '150MiB');
+		var xBar = document.getElementById('cp-xray-bar');
+		xBar.style.width = xPct + '%';
+		xBar.className = 'cp-progress-bar' + (xPct > 85 ? ' danger' : (xPct > 65 ? ' warn' : ''));
+
+		// System memory bar
+		var usedMb = Math.max(0, (d.mem_total_mb || 0) - (d.mem_avail_mb || 0));
+		var sPct = d.mem_total_mb ? Math.min(100, Math.round((usedMb / d.mem_total_mb) * 100)) : 0;
+		document.getElementById('cp-sys-mem').textContent = d.mem_avail_mb + ' / ' + d.mem_total_mb + ' MB';
+		var sBar = document.getElementById('cp-sys-bar');
+		sBar.style.width = sPct + '%';
+		sBar.className = 'cp-progress-bar' + (sPct > 85 ? ' danger' : (sPct > 70 ? ' warn' : ''));
+
+		// Mode card
+		var s = d.settings || {};
+		document.getElementById('cp-mode-val').textContent = (s.run_mode === 'global') ? '全局代理' : '大陆白名单';
+		document.getElementById('cp-mode-sub').textContent = (s.udp_enable ? 'UDP 开' : 'UDP 关')
+			+ ' · ' + (s.failover_enable ? 'Failover 开' : 'procd 守护')
+			+ ' · :' + (s.socks_port || '1080');
+		document.getElementById('cp-chn-count').textContent = d.chn_count || 0;
+		document.getElementById('cp-cdom-count').textContent = d.china_dom_count || 0;
+		if (d.lan_ip) {
+			document.getElementById('set-lan-ip-hint').textContent = '仅绑定 127.0.0.1 与 ' + d.lan_ip + '，不暴露在 WAN 口';
+		}
+
+		if (!state.formHydrated) hydrateForms(d);
+		renderNodes();
+		renderSubs(d.subs || []);
+		renderOnlineDevices(d.lan_devices || []);
+
+		document.getElementById('cp-log-body').innerHTML = fmtLogHtml(d.logs || '');
+	}
+
+	window.CP = {
+		toggleTheme: function() {
+			applyTheme(rootEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+		},
+		switchTab: function(name) {
+			document.querySelectorAll('.cp-tab').forEach(function(b) {
+				b.classList.toggle('active', b.getAttribute('data-tab') === name);
+			});
+			document.querySelectorAll('.cp-panel').forEach(function(p) {
+				p.classList.toggle('active', p.id === 'tab-' + name);
+			});
+		},
+		switchSub: function(group, subName) {
+			document.querySelectorAll('.cp-subtabs[data-group="' + group + '"] .cp-subtab').forEach(function(b) {
+				b.classList.toggle('active', b.getAttribute('data-sub') === subName);
+			});
+			document.querySelectorAll('.cp-subpanel[data-group="' + group + '"]').forEach(function(p) {
+				p.classList.toggle('active', p.id === 'sub-' + subName);
+			});
+		},
+		setProtoFilter: function(proto) {
+			state.protoFilter = proto;
+			document.querySelectorAll('#cp-proto-filters .cp-chip').forEach(function(c) {
+				c.classList.toggle('active', c.getAttribute('data-proto') === proto);
+			});
+			renderNodes();
+		},
+		renderNodes: renderNodes,
+		toggleViewMode: function() {
+			state.viewMode = (state.viewMode === 'list') ? 'card' : 'list';
+			try { localStorage.setItem('meowgate_view_mode', state.viewMode); } catch (e) {}
+			renderNodes();
+		},
+		toggleSort: function() {
+			state.sortByLat = !state.sortByLat;
+			renderNodes();
+		},
+		pickSeg: setSeg,
+		syncConditionalUI: syncConditionalUI,
+		pickLanMode: function(val) {
+			setSeg('ac-mode-seg', val);
+			syncConditionalUI();
+		},
+		pickDports: function(val) {
+			setSeg('ac-dports-seg', val);
+			document.getElementById('ac-custom-dports-wrap').style.display = (val === 'custom') ? 'flex' : 'none';
+		},
+		addLanTarget: function(val) {
+			var ta = document.getElementById('ac-lan-ips');
+			var lines = ta.value.split(/\r?\n/).map(function(x) { return x.trim(); }).filter(Boolean);
+			if (lines.indexOf(val) !== -1) {
+				toast(true, val + ' 已在名单中', 'info');
+				return;
+			}
+			lines.push(val);
+			ta.value = lines.join('\n');
+			toast(true, '已添加 ' + val + '（记得点击保存生效）');
+		},
+		saveAccess: function() {
+			var ifaces = [];
+			document.querySelectorAll('.ac-iface-cb:checked').forEach(function(cb) { ifaces.push(cb.value); });
+			toast(true, '正在保存访问控制并热刷新规则...', 'info');
+			post({
+				action: 'save_access',
+				lan_ac_mode: getSeg('ac-mode-seg') || 'all',
+				lan_ac_ips: document.getElementById('ac-lan-ips').value,
+				lan_ifaces: ifaces.join(','),
+				router_proxy: document.getElementById('ac-rproxy').checked ? '1' : '0',
+				china_domains_enable: document.getElementById('ac-china-dom').checked ? '1' : '0',
+				dports_mode: getSeg('ac-dports-seg') || 'all',
+				custom_dports: document.getElementById('ac-custom-dports').value,
+				proxy_ips: document.getElementById('set-proxy-ips').value,
+				bypass_ips: document.getElementById('set-bypass-ips').value,
+				proxy_domains: document.getElementById('set-proxy-domains').value,
+				direct_domains: document.getElementById('set-direct-domains').value,
+				block_domains: document.getElementById('ac-block-domains').value
+			}).then(function(d) {
+				toast(!!d.ok, d.message);
+				if (d.ok) { state.formHydrated = false; CP.refresh(); }
+			});
+		},
+		toggleImport: function(force) {
+			var box = document.getElementById('cp-import-drawer');
+			if (typeof force === 'boolean') box.classList.toggle('open', force);
+			else box.classList.toggle('open');
+		},
+		refresh: function() {
+			fetch(STATUS_URL, { credentials: 'same-origin' })
+				.then(function(r) { return r.json(); })
+				.then(function(d) { if (d && d.ok) renderStatus(d); })
+				.catch(function() {});
+		},
+		action: function(act) {
+			toast(true, '正在执行，请稍候...', 'info');
+			post({ action: act }).then(function(d) {
+				toast(!!d.ok, d.message || '操作完成');
+				CP.refresh();
+			}).catch(function(e) { toast(false, '请求失败: ' + e); });
+		},
+		testUrl: function() {
+			var btn = document.getElementById('cp-btn-204');
+			btn.textContent = '⏳ 测速中...';
+			post({ action: 'test_url' }).then(function(d) {
+				btn.textContent = d.ok ? ('⚡ ' + d.ms + ' ms') : '⚡ 测速失败';
+				toast(!!d.ok, d.message);
+			}).catch(function() { btn.textContent = '⚡ 测试连通'; });
+		},
+		useNode: function(id) {
+			toast(true, '正在切换主节点...', 'info');
+			post({ action: 'use_node', id: id }).then(function(d) {
+				toast(!!d.ok, d.message);
+				CP.refresh();
+			});
+		},
+		delNode: function(id) {
+			if (!confirm('确定删除该节点？')) return;
+			post({ action: 'del_node', id: id }).then(function(d) {
+				toast(!!d.ok, d.message);
+				CP.refresh();
+			});
+		},
+		importUris: function() {
+			var txt = document.getElementById('cp-uri-text').value;
+			if (!txt.trim()) { toast(false, '请先粘贴分享链接'); return; }
+			post({ action: 'import_uri', uris: txt }).then(function(d) {
+				toast(!!d.ok, d.message);
+				if (d.ok) {
+					document.getElementById('cp-uri-text').value = '';
+					CP.toggleImport(false);
+					CP.refresh();
+				}
+			});
+		},
+		addSub: function() {
+			var alias = document.getElementById('cp-new-sub-alias').value.trim();
+			var url = document.getElementById('cp-new-sub-url').value.trim();
+			if (!alias || !url) { toast(false, '请填写订阅名称和 URL'); return; }
+			post({ action: 'add_sub', alias: alias, url: url }).then(function(d) {
+				toast(!!d.ok, d.message);
+				if (d.ok) {
+					document.getElementById('cp-new-sub-alias').value = '';
+					document.getElementById('cp-new-sub-url').value = '';
+					CP.refresh();
+				}
+			});
+		},
+		toggleSubMask: function(id) {
+			state.unmaskedSubs[id] = !state.unmaskedSubs[id];
+			if (state.data) renderSubs(state.data.subs || []);
+		},
+		toggleSub: function(id) {
+			post({ action: 'toggle_sub', id: id }).then(function(d) { toast(!!d.ok, d.message); });
+		},
+		updateOneSub: function(id) {
+			toast(true, '正在拉取订阅...', 'info');
+			post({ action: 'sub_update', id: id }).then(function(d) {
+				toast(!!d.ok, d.message);
+				CP.refresh();
+			});
+		},
+		delSub: function(id) {
+			if (!confirm('确定删除该订阅？')) return;
+			post({ action: 'del_sub', id: id }).then(function(d) {
+				toast(!!d.ok, d.message);
+				CP.refresh();
+			});
+		},
+		saveSubOpts: function() {
+			post({
+				action: 'save_sub_opts',
+				proxy: document.getElementById('sub-proxy').checked ? '1' : '0',
+				user_agent: document.getElementById('sub-ua').value,
+				filter_words: document.getElementById('sub-filter').value
+			}).then(function(d) { toast(!!d.ok, d.message); });
+		},
+		saveSettings: function() {
+			toast(true, '正在校验并保存基础设置...', 'info');
+			post({
+				action: 'save_settings',
+				run_mode: getSeg('set-mode-seg') || 'chnroute',
+				mem_limit: getSeg('set-mem-seg') || '150MiB',
+				udp_enable: document.getElementById('set-udp').checked ? '1' : '0',
+				socks_enable: document.getElementById('set-socks').checked ? '1' : '0',
+				socks_lan_only: document.getElementById('set-socks-lan').checked ? '1' : '0',
+				failover_enable: document.getElementById('set-failover').checked ? '1' : '0',
+				failover_interval: document.getElementById('set-fo-interval').value,
+				failover_fails: document.getElementById('set-fo-fails').value,
+				socks_port: document.getElementById('set-socks-port').value,
+				tcp_port: document.getElementById('set-tcp-port').value,
+				udp_port: document.getElementById('set-udp-port').value,
+				remote_dns: document.getElementById('set-rdns').value,
+				china_dns: document.getElementById('set-cdns').value,
+				filter_aaaa: document.getElementById('set-aaaa').checked ? '1' : '0',
+				apple_direct: document.getElementById('set-apple').checked ? '1' : '0',
+				gogc: document.getElementById('set-gogc').value,
+				log_level: document.getElementById('set-loglevel').value
+			}).then(function(d) {
+				toast(!!d.ok, d.message);
+				if (d.ok) { state.formHydrated = false; CP.refresh(); }
+			});
+		},
+		runDoctor: function() {
+			document.getElementById('cp-doc-body').textContent = '正在执行系统体检，请稍候...';
+			post({ action: 'doctor' }).then(function(d) {
+				document.getElementById('cp-doc-body').textContent = d.output || d.message;
+				toast(!!d.ok, '体检完成');
+			});
+		},
+		showLogView: function() {
+			CP.refresh();
+		}
+	};
+
+	initTheme();
+	CP.refresh();
+	setInterval(CP.refresh, 10000);
+
+	// 兜底屏蔽 GL.iNet 80 端口访问 LuCI 时的无害 /ubus 框架噪点提示
+	var dismissLuciRpcNoise = function() {
+		document.querySelectorAll('.alert-message.danger, .alert-message.error').forEach(function(el) {
+			if (el.textContent && el.textContent.indexOf('No related RPC reply') !== -1) {
+				el.style.display = 'none';
+			}
+		});
+	};
+	setTimeout(dismissLuciRpcNoise, 250);
+	setTimeout(dismissLuciRpcNoise, 1000);
+})();
+</script>
+<%+footer%>

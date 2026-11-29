@@ -1,0 +1,27 @@
+#!/bin/sh
+# WAN 口重新拨号或换 IP 后：重新解析节点域名（兼容 DDNS）并刷新透明代理规则
+
+[ "$ACTION" = "ifup" ] || exit 0
+[ "$INTERFACE" = "wan" ] || exit 0
+
+if [ "$(uci -q get meowgate.main.enabled 2>/dev/null)" = "1" ] && pidof meowgate-xray >/dev/null 2>&1; then
+	(
+		sleep 3
+		lua -e '
+			package.path = "/usr/lib/?.lua;" .. package.path
+			local common = require("meowgate.common")
+			local g = common.get_global()
+			local aid = g.active_node or ""
+			if aid ~= "" then
+				local c = common.uci_cursor()
+				local srv = c and c:get(common.CFG_NAME, aid, "server") or ""
+				if srv ~= "" then
+					local ip = common.resolve_ipv4(srv)
+					if ip then common.write_file(common.RUN_DIR .. "/server_ip", ip .. "\n") end
+				end
+			end
+		' >/dev/null 2>&1 || true
+		/usr/lib/meowgate/rules.sh apply >/dev/null 2>&1
+	) &
+fi
+exit 0

@@ -1,0 +1,10 @@
+# Apple 常见国内 CDN 直连域名
+apple.com
+icloud.com
+icloud-content.com
+mzstatic.com
+cdn-apple.com
+itunes.apple.com
+aaplimg.com
+me.com
+apple-cloudkit.com

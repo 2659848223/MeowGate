@@ -3,7 +3,7 @@
 
 set -e
 
-VERSION="1.1.0"
+VERSION="1.1.1"
 SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 if [ "$1" = "--uninstall" ] || [ "$1" = "--purge" ]; then

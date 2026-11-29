@@ -41,15 +41,15 @@
 
 ```sh
 # 校验安装包完整性
-sh /tmp/MeowGate_1.1.0_openwrt_aarch64.run --check
+sh /tmp/MeowGate_1.1.1_openwrt_aarch64.run --check
 
 # 一键安装或无痛升级（保留现有节点与配置）
-sh /tmp/MeowGate_1.1.0_openwrt_aarch64.run
+sh /tmp/MeowGate_1.1.1_openwrt_aarch64.run
 
 # 彻底卸载并还原防火墙与 DNS
 meowgate uninstall
 # 如需连同配置文件一并清除：
-sh /tmp/MeowGate_1.1.0_openwrt_aarch64.run --purge
+sh /tmp/MeowGate_1.1.1_openwrt_aarch64.run --purge
 ```
 
 安装完成后：

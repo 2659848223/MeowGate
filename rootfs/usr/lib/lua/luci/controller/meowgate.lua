@@ -204,7 +204,7 @@ function api_status()
 
 	write_json({
 		ok                = true,
-		version           = "1.1.0",
+		version           = "1.1.1",
 		enabled           = (g.enabled == "1"),
 		running           = running,
 		pid               = pid_str or "",

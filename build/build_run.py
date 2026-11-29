@@ -9,7 +9,7 @@ import os
 import tarfile
 from pathlib import Path
 
-VERSION = os.environ.get("MEOWGATE_VERSION", "1.1.0").lstrip("v")
+VERSION = os.environ.get("MEOWGATE_VERSION", "1.1.1").lstrip("v")
 PROJ_DIR = Path(__file__).resolve().parent.parent
 ROOTFS_DIR = PROJ_DIR / "rootfs"
 XRAY_BIN = PROJ_DIR / "assets" / "xray.bin"

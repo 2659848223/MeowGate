@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release 版本号（留空则自动使用 v1.1.0 或当前 tag）"
+        description: "Release 版本号（留空则自动使用 v1.1.1 或当前 tag）"
         required: false
-        default: "v1.1.0"
+        default: "v1.1.1"
       xray_version:
         description: "内嵌 Xray-core 版本（填 latest 或具体版本如 v26.3.27）"
         required: false

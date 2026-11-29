@@ -272,7 +272,7 @@ cmd_update_china_domains() {
 }
 
 cmd_doctor() {
-	echo "=== MeowGate v1.1.0 一键深度体检 ==="
+	echo "=== MeowGate v1.1.1 一键深度体检 ==="
 	echo "1. 核心版本: $("$XRAY_BIN" version 2>/dev/null | head -n 1 || echo '缺失')"
 	echo "2. 系统内存:"
 	free -m | sed 's/^/   /'

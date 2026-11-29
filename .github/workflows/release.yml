@@ -1,0 +1,116 @@
+name: Build & Release .run Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release 版本号（留空则自动使用 v1.1.0 或当前 tag）"
+        required: false
+        default: "v1.1.0"
+      xray_version:
+        description: "内嵌 Xray-core 版本（填 latest 或具体版本如 v26.3.27）"
+        required: false
+        default: "latest"
+      update_chnroute:
+        description: "打包前在线拉取最新大陆 IP 白名单 (chnroute.txt)"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version & tag
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${{ github.event.inputs.version }}"
+            [ -n "$TAG" ] || TAG="v1.1.0"
+          fi
+          VER="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "Release Tag=${TAG}, Version=${VER}"
+
+      - name: Download Xray-core arm64-v8a binary
+        id: xray
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REQ_VER="${{ github.event.inputs.xray_version || 'latest' }}"
+          if [ "$REQ_VER" = "latest" ] || [ -z "$REQ_VER" ]; then
+            API_URL="https://api.github.com/repos/XTLS/Xray-core/releases/latest"
+          else
+            API_URL="https://api.github.com/repos/XTLS/Xray-core/releases/tags/${REQ_VER}"
+          fi
+          META="$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" "$API_URL")"
+          XTAG="$(echo "$META" | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")"
+          DL_URL="$(echo "$META" | python3 -c "import sys,json; assets=json.load(sys.stdin)['assets']; print(next(a['browser_download_url'] for a in assets if a['name']=='Xray-linux-arm64-v8a.zip'))")"
+          echo "Downloading Xray-core ${XTAG} from ${DL_URL}"
+          mkdir -p assets /tmp/xray_dl
+          curl -fsSL "$DL_URL" -o /tmp/xray_dl/xray.zip
+          unzip -o /tmp/xray_dl/xray.zip xray -d /tmp/xray_dl
+          mv /tmp/xray_dl/xray assets/xray.bin
+          chmod 755 assets/xray.bin
+          rm -rf /tmp/xray_dl
+          echo "xray_tag=${XTAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Optionally refresh chnroute.txt
+        run: |
+          if [ "${{ github.event.inputs.update_chnroute }}" != "false" ]; then
+            if curl -fsSL --connect-timeout 10 --max-time 30 https://ispip.clang.cn/all_cn.txt -o /tmp/all_cn.txt; then
+              LINES="$(grep -cE '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+(/[0-9]+)?$' /tmp/all_cn.txt || true)"
+              if [ "${LINES:-0}" -gt 1000 ]; then
+                mv /tmp/all_cn.txt rootfs/etc/meowgate/chnroute.txt
+                echo "Updated chnroute.txt (${LINES} CIDRs)"
+              fi
+            else
+              echo "chnroute download skipped, keeping bundled copy."
+            fi
+          fi
+
+      - name: Build & self-check .run installer
+        env:
+          MEOWGATE_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 build/build_run.py
+          RUN_FILE="MeowGate_${MEOWGATE_VERSION}_mt3000_aarch64.run"
+          chmod +x "$RUN_FILE"
+          sh "./${RUN_FILE}" --info
+          sh "./${RUN_FILE}" --check
+          sha256sum "$RUN_FILE" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "MeowGate ${{ steps.ver.outputs.tag }} (GL-MT3000 aarch64)"
+          body: |
+            ## MeowGate ${{ steps.ver.outputs.tag }} for GL-MT3000 (`aarch64`)
+
+            - **内嵌 Xray-core 版本**：`${{ steps.xray.outputs.xray_tag }}`
+            - **适用设备**：GL.iNet GL-MT3000 (OpenWrt 21.02 / `aarch64_cortex-a53`)
+
+            ### 一键离线安装 / 无痛升级
+            ```sh
+            sh /tmp/MeowGate_${{ steps.ver.outputs.version }}_mt3000_aarch64.run --check
+            sh /tmp/MeowGate_${{ steps.ver.outputs.version }}_mt3000_aarch64.run
+            ```
+          files: |
+            MeowGate_${{ steps.ver.outputs.version }}_mt3000_aarch64.run
+            SHA256SUMS.txt

@@ -9,7 +9,7 @@ import os
 import tarfile
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = os.environ.get("MEOWGATE_VERSION", "1.1.0").lstrip("v")
 PROJ_DIR = Path(__file__).resolve().parent.parent
 ROOTFS_DIR = PROJ_DIR / "rootfs"
 XRAY_BIN = PROJ_DIR / "assets" / "xray.bin"
@@ -71,8 +71,15 @@ def build_rootfs_targz() -> bytes:
 def build_payload_targz(rootfs_tgz: bytes) -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=6) as tf:
-        # install.sh (LF)
-        inst_data = INSTALL_SH.read_bytes().replace(b"\r\n", b"\n")
+        # install.sh (LF + 动态对齐 VERSION)
+        inst_text = INSTALL_SH.read_text(encoding="utf-8").replace("\r\n", "\n")
+        inst_lines = []
+        for line in inst_text.splitlines(keepends=True):
+            if line.startswith('VERSION="'):
+                inst_lines.append(f'VERSION="{VERSION}"\n')
+            else:
+                inst_lines.append(line)
+        inst_data = "".join(inst_lines).encode("utf-8")
         ti = tarfile.TarInfo(name="./install.sh")
         ti.size = len(inst_data)
         ti.mode = 0o755

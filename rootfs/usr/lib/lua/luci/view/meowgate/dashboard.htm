@@ -388,7 +388,7 @@
 			<div>
 				<div class="cp-title-row">
 					<h2 class="cp-title">MeowGate</h2>
-					<span class="cp-ver">v1.1.0 · MT3000</span>
+					<span class="cp-ver">v1.1.0 · aarch64</span>
 					<span id="cp-status-pill" class="cp-pill stopped"><span class="cp-dot"></span><span>检测中</span></span>
 				</div>
 				<div class="cp-sub" id="cp-xray-ver">Xray 核心 · OpenWrt 原生 procd 守护</div>
@@ -429,7 +429,7 @@
 		</div>
 		<div class="cp-stat">
 			<div class="cp-stat-top">
-				<span class="cp-stat-label">MT3000 整机可用内存</span>
+				<span class="cp-stat-label">路由器整机可用内存</span>
 				<span>💾</span>
 			</div>
 			<div class="cp-stat-val" id="cp-sys-mem">- / - MB</div>
@@ -617,7 +617,7 @@
 				<div class="cp-card-head">
 					<div>
 						<h3 class="cp-card-title">防 OOM 内存守护 & 内置 DNS</h3>
-						<p class="cp-card-desc">专为 MT3000 512MB 无 Swap 打造，Xray 内置 DNS 直出，彻底淘汰 dns2tcp。</p>
+						<p class="cp-card-desc">专为中小内存无 Swap 路由器打造，Xray 内置 DNS 直出，彻底淘汰 dns2tcp。</p>
 					</div>
 					<button class="cp-btn primary sm" onclick="CP.saveSettings()">💾 保存并重启生效</button>
 				</div>
@@ -694,7 +694,7 @@
 						</div>
 						<div style="display:flex;flex-direction:column;gap:6px;">
 							<label class="cp-label" id="ac-lan-ips-label">设备名单（IP / CIDR / MAC，每行一条）</label>
-							<textarea id="ac-lan-ips" class="cp-textarea" placeholder="192.168.8.100&#10;AA:BB:CC:DD:EE:FF"></textarea>
+							<textarea id="ac-lan-ips" class="cp-textarea" placeholder="192.168.1.100&#10;AA:BB:CC:DD:EE:FF"></textarea>
 						</div>
 					</div>
 					<div class="cp-field">
@@ -703,7 +703,7 @@
 					</div>
 					<div class="cp-field">
 						<div class="cp-toggle-row" style="margin-top:20px;">
-							<div><div class="cp-label">路由器自身流量走代理</div><div class="cp-hint">控制 MT3000 本机发出流量是否走代理</div></div>
+							<div><div class="cp-label">路由器自身流量走代理</div><div class="cp-hint">控制路由器本机发出流量是否走代理</div></div>
 							<label class="cp-switch"><input id="ac-rproxy" type="checkbox"><span class="cp-slider"></span></label>
 						</div>
 					</div>

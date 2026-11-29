@@ -10,7 +10,7 @@ LOG_FILE="/var/log/meowgate.log"
 
 show_help() {
 	cat <<'EOF'
-MeowGate - MT3000 轻量透明代理工具
+MeowGate - OpenWrt (aarch64) 轻量透明代理网关
 
 用法: meowgate <命令> [参数]
 

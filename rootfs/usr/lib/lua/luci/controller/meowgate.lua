@@ -170,7 +170,7 @@ function api_status()
 	local mem_total_mb, mem_avail_mb = get_system_mem()
 	local chn_count = tonumber(luci.sys.exec("wc -l < /etc/meowgate/chnroute.txt 2>/dev/null")) or 0
 	local china_dom_count = tonumber(luci.sys.exec("wc -l < /etc/meowgate/china_domains.txt 2>/dev/null")) or 0
-	local lan_ip = common.get_lan_ip() or "192.168.8.1"
+	local lan_ip = common.get_lan_ip() or "LAN IP"
 
 	local node_list = {}
 	for _, n in ipairs(nodes) do

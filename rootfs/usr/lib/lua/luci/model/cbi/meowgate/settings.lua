@@ -3,7 +3,7 @@ local m, s, o
 local uci = require("luci.model.uci").cursor()
 
 m = Map("meowgate", translate("MeowGate 基础设置"),
-	translate("专为 GL-MT3000 优化的轻量 Xray 透明代理，使用 OpenWrt 原生 procd 守护与内置 GOMEMLIMIT 防 OOM。"))
+	translate("面向 OpenWrt (aarch64) 的轻量 Xray 透明代理，使用原生 procd 守护与内置 GOMEMLIMIT 防 OOM。"))
 
 s = m:section(NamedSection, "main", "global", translate("核心与代理设置"))
 s.anonymous = true
@@ -84,7 +84,7 @@ s.addremove = false
 o = s:option(ListValue, "mem_limit", translate("Xray 内存软上限 (GOMEMLIMIT)"))
 o:value("100MiB", "100MiB (极致保守)")
 o:value("128MiB", "128MiB (稳妥)")
-o:value("150MiB", "150MiB (推荐：MT3000 512MB 平衡点)")
+o:value("150MiB", "150MiB (推荐：512MB 路由器平衡点)")
 o:value("180MiB", "180MiB (较宽松)")
 o.default = "150MiB"
 

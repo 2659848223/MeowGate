@@ -260,6 +260,12 @@ function M.get_lan_ip()
 		p:close()
 		if M.is_ipv4(ip) then return ip end
 	end
+	local p2 = io.popen("uci -q get network.lan.ipaddr 2>/dev/null | awk '{print $1}'")
+	if p2 then
+		local ip = M.trim(p2:read("*a") or "")
+		p2:close()
+		if M.is_ipv4(ip) then return ip end
+	end
 	return nil
 end
 

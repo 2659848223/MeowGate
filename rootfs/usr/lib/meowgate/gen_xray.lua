@@ -1,4 +1,4 @@
--- MeowGate Xray 配置生成器（专为 Xray 26.x + MT3000 轻量透明代理优化）
+-- MeowGate Xray 配置生成器（专为 Xray 26.x + OpenWrt 轻量透明代理优化）
 local common = require("meowgate.common")
 local M = {}
 

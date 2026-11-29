@@ -1,5 +1,5 @@
 #!/bin/sh
-# MeowGate 离线安装器 (适用于 GL-MT3000 / OpenWrt 21.02 aarch64)
+# MeowGate 离线安装器 (适用于 OpenWrt aarch64 / iptables+ipset)
 
 set -e
 
@@ -16,13 +16,13 @@ if [ "$1" = "--uninstall" ] || [ "$1" = "--purge" ]; then
 fi
 
 echo "============================================"
-echo "  MeowGate v${VERSION} for GL-MT3000 (aarch64)"
+echo "  MeowGate v${VERSION} for OpenWrt (aarch64)"
 echo "============================================"
 
 # 1. 架构检查
 ARCH="$(uname -m)"
 if [ "$ARCH" != "aarch64" ]; then
-	echo "错误：当前架构为 ${ARCH}，本安装包仅适用于 aarch64 (MT3000)。" >&2
+	echo "错误：当前架构为 ${ARCH}，本安装包仅适用于 aarch64 (ARM64)。" >&2
 	exit 1
 fi
 

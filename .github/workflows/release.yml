@@ -88,7 +88,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 build/build_run.py
-          RUN_FILE="MeowGate_${MEOWGATE_VERSION}_mt3000_aarch64.run"
+          RUN_FILE="MeowGate_${MEOWGATE_VERSION}_openwrt_aarch64.run"
           chmod +x "$RUN_FILE"
           sh "./${RUN_FILE}" --info
           sh "./${RUN_FILE}" --check
@@ -99,18 +99,18 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
-          name: "MeowGate ${{ steps.ver.outputs.tag }} (GL-MT3000 aarch64)"
+          name: "MeowGate ${{ steps.ver.outputs.tag }} (OpenWrt aarch64)"
           body: |
-            ## MeowGate ${{ steps.ver.outputs.tag }} for GL-MT3000 (`aarch64`)
+            ## MeowGate ${{ steps.ver.outputs.tag }} for OpenWrt (`aarch64`)
 
             - **内嵌 Xray-core 版本**：`${{ steps.xray.outputs.xray_tag }}`
-            - **适用设备**：GL.iNet GL-MT3000 (OpenWrt 21.02 / `aarch64_cortex-a53`)
+            - **适用环境**：`aarch64` (ARM64) + `iptables/ipset` + Lua LuCI 的 OpenWrt 路由器（如 GL.iNet ARM64 全系及同类设备）
 
             ### 一键离线安装 / 无痛升级
             ```sh
-            sh /tmp/MeowGate_${{ steps.ver.outputs.version }}_mt3000_aarch64.run --check
-            sh /tmp/MeowGate_${{ steps.ver.outputs.version }}_mt3000_aarch64.run
+            sh /tmp/MeowGate_${{ steps.ver.outputs.version }}_openwrt_aarch64.run --check
+            sh /tmp/MeowGate_${{ steps.ver.outputs.version }}_openwrt_aarch64.run
             ```
           files: |
-            MeowGate_${{ steps.ver.outputs.version }}_mt3000_aarch64.run
+            MeowGate_${{ steps.ver.outputs.version }}_openwrt_aarch64.run
             SHA256SUMS.txt

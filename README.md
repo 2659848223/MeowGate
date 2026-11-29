@@ -41,20 +41,35 @@
 
 ```sh
 # 校验安装包完整性
-sh /tmp/MeowGate_1.1.0_mt3000_aarch64.run --check
+sh /tmp/MeowGate_1.1.0_openwrt_aarch64.run --check
 
 # 一键安装或无痛升级（保留现有节点与配置）
-sh /tmp/MeowGate_1.1.0_mt3000_aarch64.run
+sh /tmp/MeowGate_1.1.0_openwrt_aarch64.run
 
 # 彻底卸载并还原防火墙与 DNS
 meowgate uninstall
 # 如需连同配置文件一并清除：
-sh /tmp/MeowGate_1.1.0_mt3000_aarch64.run --purge
+sh /tmp/MeowGate_1.1.0_openwrt_aarch64.run --purge
 ```
 
 安装完成后：
 - **LuCI 网页入口**：`服务 (Services) → MeowGate`
 - **命令行工具**：`meowgate --help`
+
+---
+
+## 🤖 AI 助手一键安装提示词
+
+如果你正在使用带终端/SSH 能力的 AI 编程助手（如 Antigravity、Claude Code、Cursor 等），可以直接复制下面这段提示词发给 AI，由它安全完成环境检查、校验与安装：
+
+```text
+请帮我登录我的 OpenWrt 路由器（SSH 地址：<你的路由器IP，例如 192.168.1.1>，用户：root，认证方式：<密钥路径或密码>），安全安装开源项目 https://github.com/2659848223/MeowGate ：
+
+1. 先只读检查路由器兼容性：确认架构为 aarch64、/overlay 可用空间 >= 40MB、系统具备 iptables/ipset/dnsmasq/lua/curl；若不符合条件请立即停止并告诉我原因，不要强行安装。
+2. 从 https://github.com/2659848223/MeowGate/releases/latest 获取最新版 .run 安装包与 SHA256SUMS.txt，下载到路由器 /tmp 目录并核对 SHA256 校验值。
+3. 先运行 `sh /tmp/MeowGate_*.run --check` 自检，通过后执行安装（MeowGate 安装在独立路径，不会覆盖或中断我路由器上现有的代理服务），装完立即删除 /tmp 下的临时安装包。
+4. 运行 `meowgate doctor` 和 `df -h /overlay` 把体检结果和 LuCI 访问入口告诉我；在我确认导入节点前，不要擅自停用我原有的代理插件，也不要读取或泄露我路由器里的现有节点密钥。
+```
 
 ---
 

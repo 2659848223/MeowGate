@@ -14,7 +14,7 @@ PROJ_DIR = Path(__file__).resolve().parent.parent
 ROOTFS_DIR = PROJ_DIR / "rootfs"
 XRAY_BIN = PROJ_DIR / "assets" / "xray.bin"
 INSTALL_SH = PROJ_DIR / "scripts" / "install.sh"
-OUT_FILE = PROJ_DIR / f"MeowGate_{VERSION}_mt3000_aarch64.run"
+OUT_FILE = PROJ_DIR / f"MeowGate_{VERSION}_openwrt_aarch64.run"
 
 EXEC_PATHS = {
     "etc/init.d/meowgate",
@@ -112,14 +112,14 @@ def main() -> None:
     sha256 = hashlib.sha256(payload).hexdigest()
 
     header = f"""#!/bin/sh
-# MeowGate v{VERSION} Self-Extracting Installer for GL-MT3000 (aarch64)
+# MeowGate v{VERSION} Self-Extracting Installer for OpenWrt (aarch64)
 set -e
 
 PAYLOAD_SHA256="{sha256}"
 PAYLOAD_SIZE="{len(payload)}"
 
 if [ "$1" = "--info" ]; then
-    echo "MeowGate v{VERSION} (GL-MT3000 aarch64, embedded Xray)"
+    echo "MeowGate v{VERSION} (OpenWrt aarch64, embedded Xray)"
     echo "Payload size  : ${{PAYLOAD_SIZE}} bytes"
     echo "Payload SHA256: ${{PAYLOAD_SHA256}}"
     exit 0
